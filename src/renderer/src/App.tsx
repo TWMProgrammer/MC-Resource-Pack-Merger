@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
-import { TitleBar } from './components/TitleBar'
-import { ImportDialog } from './components/modals/ImportDialog'
-import { LoadingOverlay } from './components/LoadingOverlay'
-import { useAppStore } from './store/useAppStore'
-import { TargetPackSection } from './components/layout/TargetPackSection'
-import { SourceQueueSection } from './components/layout/SourceQueueSection'
-import { GlobalActions } from './components/layout/GlobalActions'
+import { TitleBar } from '@/components/TitleBar'
+import { ImportDialog } from '@/components/modals/ImportDialog'
+import { LoadingOverlay } from '@/components/LoadingOverlay'
+import { useAppStore } from '@/store/useAppStore'
+import { TargetPackSection } from '@/components/layout/TargetPackSection'
+import { SourceQueueSection } from '@/components/layout/SourceQueueSection'
+import { GlobalActions } from '@/components/layout/GlobalActions'
 
 function App() {
   const targetPack = useAppStore((state) => state.targetPack)
@@ -15,11 +15,11 @@ function App() {
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
     const files = Array.from(e.dataTransfer.files)
-    
+
     for (const file of files) {
       const path = (file as any).path
       const isZip = file.name.toLowerCase().endsWith('.zip')
-      
+
       // If no target pack is selected, the first folder/zip becomes the target
       if (!targetPack) {
         const icon = await window.api.getPackIcon(path)
