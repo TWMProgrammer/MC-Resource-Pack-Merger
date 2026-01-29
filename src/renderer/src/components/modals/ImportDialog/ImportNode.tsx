@@ -26,7 +26,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
       style={style}
       ref={dragHandle}
       className={cn(
-        "flex items-center py-2 px-4 group select-none transition-all duration-200 rounded-xl mx-2 my-0.5",
+        "flex items-center py-1 px-4 group select-none transition-all duration-200 rounded-lg mx-4 my-1.5",
         node.isSelected ? "bg-accent/10 shadow-inner" : "hover:bg-white/5"
       )}
     >
@@ -74,7 +74,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
             size="sm"
             onClick={() => onOpenDiff(item)}
             className={cn(
-              "h-8 px-4 text-[10px] font-black rounded-xl transition-all active:scale-95 shadow-lg uppercase tracking-widest border",
+              "h-7 px-4 text-[10px] font-black rounded-lg transition-all active:scale-95 shadow-lg uppercase tracking-widest border",
               item.resolved
                 ? "bg-green-500/10 text-green-500 hover:bg-green-500/20 hover:text-green-400 border-green-500/20 shadow-green-500/5"
                 : "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 hover:text-yellow-400 border-yellow-500/20 shadow-yellow-500/5"
@@ -84,7 +84,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           </Button>
         )}
 
-        <div className="flex items-center bg-white/5 rounded-xl p-1 gap-1 border border-white/5">
+        <div className="flex items-center bg-white/5 rounded-lg p-1 gap-1 border border-white/5">
           <Button
             variant="ghost"
             size="sm"

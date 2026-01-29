@@ -93,7 +93,7 @@ export const ImportDialog = () => {
 
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20 overflow-hidden">
+              <div className="w-12 h-12 rounded-lg bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20 overflow-hidden">
                 {currentSource?.icon ? (
                   <img src={`data:image/png;base64,${currentSource.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
                 ) : (
@@ -188,7 +188,7 @@ export const ImportDialog = () => {
                     <RadioGroup
                       value={defaultResolution}
                       onValueChange={(v) => updateDefaultResolution(v as 'skip' | 'overwrite')}
-                      className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5"
+                      className="flex items-center gap-1 bg-black/40 p-1 rounded-lg border border-white/5"
                     >
                       <div className="flex items-center">
                         <RadioGroupItem value="skip" id="skip" className="sr-only" />
@@ -272,7 +272,7 @@ export const ImportDialog = () => {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.95 }}
                       key={conflict.path}
-                      className="group p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-yellow-500/30 hover:bg-yellow-500/[0.02] transition-all"
+                      className="group p-3 rounded-lg bg-white/[0.02] border border-white/5 hover:border-yellow-500/30 hover:bg-yellow-500/[0.02] transition-all"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -332,7 +332,7 @@ export const ImportDialog = () => {
                 disabled={analyzing || conflicts.length > 0 || items.length === 0}
                 onClick={handleImport}
                 className={cn(
-                  "w-full h-12 text-xs font-black uppercase tracking-[0.2em] rounded-xl transition-all shadow-xl active:scale-[0.98]",
+                  "w-full h-12 text-xs font-black uppercase tracking-[0.2em] rounded-lg transition-all shadow-xl active:scale-[0.98]",
                   conflicts.length > 0
                     ? "bg-white/5 text-white/20 border border-white/5 cursor-not-allowed"
                     : "bg-accent text-white hover:bg-accent-hover shadow-accent/20 border-t border-white/20"
