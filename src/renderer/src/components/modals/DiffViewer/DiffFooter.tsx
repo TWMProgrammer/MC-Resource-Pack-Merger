@@ -46,7 +46,7 @@ export const DiffFooter = ({ fileType, onClose, onResolve, onSave }: DiffFooterP
           {fileType === 'text' && (
             <Button
               onClick={onSave}
-              className="h-11 px-8 bg-accent hover:bg-green-600 hover:text-white text-black font-extrabold rounded-xl transition-all active:scale-95 shadow-lg shadow-accent/10 flex items-center gap-2"
+              className="h-11 px-8 bg-green-600 hover:bg-green-700 text-white font-extrabold rounded-xl transition-all active:scale-95 shadow-lg shadow-green-600/10 flex items-center gap-2"
             >
               <Save size={18} /> SAVE MERGE
             </Button>

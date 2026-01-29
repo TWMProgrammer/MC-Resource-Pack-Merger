@@ -335,7 +335,7 @@ export const ImportDialog = () => {
                   "w-full h-12 text-xs font-black uppercase tracking-[0.2em] rounded-lg transition-all shadow-xl active:scale-[0.98]",
                   conflicts.length > 0
                     ? "bg-white/5 text-white/20 border border-white/5 cursor-not-allowed"
-                    : "bg-accent text-white hover:bg-accent-hover shadow-accent/20 border-t border-white/20"
+                    : "bg-green-600 text-white hover:bg-green-700 shadow-green-600/20 border-t border-white/20"
                 )}
               >
                 {analyzing ? 'Analyzing...' :
