@@ -59,7 +59,8 @@ const isDeepEqual = (obj1: any, obj2: any): boolean => {
 }
 
 export const ImportDialog = () => {
-  const { activeModal, importSource, targetPack, setActiveModal } = useAppStore()
+  const { activeModal, importSource, targetPack, sourceQueue, setActiveModal } = useAppStore()
+  const currentSource = sourceQueue.find(s => s.path === importSource)
   const [items, setItems] = useState<ImportItem[]>([])
   const [conflicts, setConflicts] = useState<ImportItem[]>([])
   const [analyzing, setAnalyzing] = useState(true)
@@ -534,8 +535,12 @@ export const ImportDialog = () => {
 
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20">
-                <Package size={24} />
+              <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20 overflow-hidden">
+                {currentSource?.icon ? (
+                  <img src={`data:image/png;base64,${currentSource.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
+                ) : (
+                  <Package size={24} />
+                )}
               </div>
               <div>
                 <h2 className="text-xl font-bold text-text-primary tracking-tight">Import Resource Pack</h2>
@@ -611,13 +616,18 @@ export const ImportDialog = () => {
                               y: [0, -10, 0],
                               rotate: [0, 5, -5, 0]
                             }}
+                            className="w-full h-full flex items-center justify-center"
                             transition={{
                               duration: 4,
                               repeat: Infinity,
                               ease: "easeInOut"
                             }}
                           >
-                            <Package size={40} className="text-accent" />
+                            {currentSource?.icon ? (
+                              <img src={`data:image/png;base64,${currentSource.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
+                            ) : (
+                              <Package size={40} className="text-accent" />
+                            )}
                           </motion.div>
 
                           {/* Progress ring */}

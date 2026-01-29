@@ -14,6 +14,7 @@ interface ElectronAPI {
   copyFile: (source: string, destination: string) => Promise<boolean>
   remove: (path: string) => Promise<boolean>
   exists: (path: string) => Promise<boolean>
+  getPackIcon: (path: string) => Promise<string | null>
   countFiles: (path: string) => Promise<number>
   getTempDir: () => Promise<string>
   openExternal: (url: string) => Promise<void>

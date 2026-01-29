@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { TitleBar } from './components/TitleBar'
 import { ImportDialog } from './components/modals/ImportDialog'
 import { LoadingOverlay } from './components/LoadingOverlay'
@@ -11,6 +12,7 @@ import { cn } from './lib/utils'
 
 function App() {
   const targetPack = useAppStore((state) => state.targetPack)
+  const targetPackIcon = useAppStore((state) => state.targetPackIcon)
   const setTargetPack = useAppStore((state) => state.setTargetPack)
   const sourceQueue = useAppStore((state) => state.sourceQueue)
   const addToQueue = useAppStore((state) => state.addToQueue)
@@ -21,17 +23,28 @@ function App() {
   const clearQueue = useAppStore((state) => state.clearQueue)
   const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
 
+  // Load target pack icon on mount if targetPack exists
+  useEffect(() => {
+    if (targetPack && !targetPackIcon) {
+      window.api.getPackIcon(targetPack).then(icon => {
+        if (icon) setTargetPack(targetPack, icon)
+      })
+    }
+  }, [])
+
   const handleSelectTarget = async () => {
     const result = await window.api.selectFolder()
     if (result) {
-      setTargetPack(result)
+      const icon = await window.api.getPackIcon(result)
+      setTargetPack(result, icon)
     }
   }
 
   const handleSelectTargetZip = async () => {
     const result = await window.api.selectFile(['zip'])
     if (result && typeof result === 'string') {
-      setTargetPack(result)
+      const icon = await window.api.getPackIcon(result)
+      setTargetPack(result, icon)
     }
   }
 
@@ -39,9 +52,13 @@ function App() {
     const result = await window.api.selectFile(['zip'], true)
     if (result) {
       if (Array.isArray(result)) {
-        result.forEach(path => addToQueue(path))
+        for (const path of result) {
+          const icon = await window.api.getPackIcon(path)
+          addToQueue(path, icon)
+        }
       } else {
-        addToQueue(result)
+        const icon = await window.api.getPackIcon(result)
+        addToQueue(result, icon)
       }
     }
   }
@@ -49,7 +66,8 @@ function App() {
   const handleAddSourceFolder = async () => {
     const result = await window.api.selectFolder()
     if (result) {
-      addToQueue(result)
+      const icon = await window.api.getPackIcon(result)
+      addToQueue(result, icon)
     }
   }
 
@@ -66,15 +84,17 @@ function App() {
     }
   }
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
     const files = Array.from(e.dataTransfer.files)
-    files.forEach(file => {
+    for (const file of files) {
       if (file.name.toLowerCase().endsWith('.zip')) {
         // In Electron, file.path is the actual path on disk
-        addToQueue((file as any).path)
+        const path = (file as any).path
+        const icon = await window.api.getPackIcon(path)
+        addToQueue(path, icon)
       }
-    })
+    }
   }
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -99,8 +119,12 @@ function App() {
 
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20">
-                  <Package size={24} />
+                <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shadow-inner border border-accent/20 overflow-hidden">
+                  {targetPackIcon ? (
+                    <img src={`data:image/png;base64,${targetPackIcon}`} alt="Pack Icon" className="w-full h-full object-cover" />
+                  ) : (
+                    <Package size={24} />
+                  )}
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-text-primary tracking-tight">Target Resource Pack</h2>
@@ -113,16 +137,16 @@ function App() {
                   {targetPack || <span className="text-text-primary/20 italic">No target pack selected</span>}
                 </div>
                 <div className="flex gap-2">
-                  <Button 
-                    onClick={handleSelectTarget} 
-                    variant="outline" 
+                  <Button
+                    onClick={handleSelectTarget}
+                    variant="outline"
                     className="bg-white hover:bg-white/90 text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95"
                   >
                     Select Folder
                   </Button>
-                  <Button 
-                    onClick={handleSelectTargetZip} 
-                    variant="outline" 
+                  <Button
+                    onClick={handleSelectTargetZip}
+                    variant="outline"
                     className="bg-white hover:bg-white/90 text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95"
                   >
                     Select ZIP
@@ -146,18 +170,18 @@ function App() {
               </div>
 
               <div className="flex gap-3">
-                <Button 
-                  onClick={handleAddSource} 
-                  size="sm" 
-                  variant="outline" 
+                <Button
+                  onClick={handleAddSource}
+                  size="sm"
+                  variant="outline"
                   className="gap-2 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold rounded-xl h-10 px-4 transition-all"
                 >
                   <Plus className="w-4 h-4" /> Add ZIPs
                 </Button>
-                <Button 
-                  onClick={handleAddSourceFolder} 
-                  size="sm" 
-                  variant="outline" 
+                <Button
+                  onClick={handleAddSourceFolder}
+                  size="sm"
+                  variant="outline"
                   className="gap-2 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold rounded-xl h-10 px-4 transition-all"
                 >
                   <Plus className="w-4 h-4" /> Add Folder
@@ -176,8 +200,12 @@ function App() {
               <div className="space-y-3">
                 {sourceQueue.map((source) => (
                   <div key={source.path} className="flex items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/5 group hover:border-white/10 transition-all backdrop-blur-sm">
-                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-text-primary/40 group-hover:text-text-primary/60 transition-colors">
-                      <Package size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-text-primary/40 group-hover:text-text-primary/60 transition-colors overflow-hidden">
+                      {source.icon ? (
+                        <img src={`data:image/png;base64,${source.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
+                      ) : (
+                        <Package size={20} />
+                      )}
                     </div>
                     <div className="flex-1 truncate text-sm">
                       <div className="flex items-center gap-3">
@@ -223,7 +251,7 @@ function App() {
                         disabled={!targetPack || source.status === 'completed'}
                         className={cn(
                           "gap-2 font-bold rounded-lg h-9 px-4 transition-all",
-                          source.status === 'completed' 
+                          source.status === 'completed'
                             ? "bg-white/5 text-text-primary/20 border border-white/5 cursor-default"
                             : "bg-white hover:bg-white/90 text-black border-none active:scale-95 shadow-lg shadow-white/5"
                         )}
@@ -239,15 +267,15 @@ function App() {
 
           {/* Actions Section */}
           <div className="flex justify-between items-center bg-[#111] p-6 rounded-2xl border border-white/5 shadow-2xl">
-            <Button 
-              variant="ghost" 
-              onClick={clearQueue} 
+            <Button
+              variant="ghost"
+              onClick={clearQueue}
               disabled={sourceQueue.length === 0}
               className="text-text-primary/40 hover:text-text-primary hover:bg-white/5 font-bold rounded-xl transition-all"
             >
               Clear All
             </Button>
-            
+
             <div className="flex items-center gap-4">
               <div className="text-right mr-2">
                 <p className="text-[10px] text-text-primary/30 uppercase font-bold tracking-widest">Total Packs</p>

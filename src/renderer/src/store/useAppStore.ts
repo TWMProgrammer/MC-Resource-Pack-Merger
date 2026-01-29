@@ -36,10 +36,12 @@ export interface SourcePack {
   path: string
   status: 'pending' | 'analyzing' | 'merging' | 'completed' | 'error'
   error?: string
+  icon?: string | null
 }
 
 interface AppState {
   targetPack: string | null
+  targetPackIcon: string | null
   sourceQueue: SourcePack[]
   activeModal: 'import' | 'settings' | null
   importSource: string | null
@@ -48,11 +50,12 @@ interface AppState {
   settings: Settings
   isLoading: boolean
 
-  setTargetPack: (path: string | null) => void
-  addToQueue: (path: string) => void
+  setTargetPack: (path: string | null, icon?: string | null) => void
+  addToQueue: (path: string, icon?: string | null) => void
   removeFromQueue: (path: string) => void
   clearQueue: () => void
   updateSourceStatus: (path: string, status: SourcePack['status'], error?: string) => void
+  updateSourceIcon: (path: string, icon: string | null) => void
   setActiveModal: (modal: 'import' | 'settings' | null, source?: string) => void
   setZipProgress: (progress: { current: number, total: number, file: string } | null) => void
   setError: (error: string | null) => void
@@ -65,6 +68,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       targetPack: null,
+      targetPackIcon: null,
       sourceQueue: [],
       activeModal: null,
       importSource: null,
@@ -75,11 +79,11 @@ export const useAppStore = create<AppState>()(
       },
       isLoading: false,
       
-      setTargetPack: (path) => set({ targetPack: path }),
-      addToQueue: (path) => set((state) => ({ 
+      setTargetPack: (path, icon) => set({ targetPack: path, targetPackIcon: icon || null }),
+      addToQueue: (path, icon) => set((state) => ({ 
         sourceQueue: state.sourceQueue.some(p => p.path === path) 
           ? state.sourceQueue 
-          : [...state.sourceQueue, { path, status: 'pending' }] 
+          : [...state.sourceQueue, { path, status: 'pending', icon: icon || null }] 
       })),
       removeFromQueue: (path) => set((state) => ({ 
         sourceQueue: state.sourceQueue.filter(p => p.path !== path) 
@@ -88,6 +92,11 @@ export const useAppStore = create<AppState>()(
       updateSourceStatus: (path, status, error) => set((state) => ({
         sourceQueue: state.sourceQueue.map(p => 
           p.path === path ? { ...p, status, error } : p
+        )
+      })),
+      updateSourceIcon: (path, icon) => set((state) => ({
+        sourceQueue: state.sourceQueue.map(p => 
+          p.path === path ? { ...p, icon } : p
         )
       })),
       setActiveModal: (modal, source) => set({ activeModal: modal, importSource: source || null }),
@@ -106,7 +115,8 @@ export const useAppStore = create<AppState>()(
       name: 'rpm-merger-storage',
       partialize: (state) => ({ 
         settings: state.settings,
-        targetPack: state.targetPack
+        targetPack: state.targetPack,
+        targetPackIcon: state.targetPackIcon
       }),
     }
   )

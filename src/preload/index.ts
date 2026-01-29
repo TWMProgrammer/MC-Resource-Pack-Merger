@@ -16,6 +16,7 @@ const api = {
   copyFile: (source: string, destination: string) => ipcRenderer.invoke('fs:copy-file', source, destination),
   remove: (path: string) => ipcRenderer.invoke('fs:remove', path),
   exists: (path: string) => ipcRenderer.invoke('fs:exists', path),
+  getPackIcon: (path: string) => ipcRenderer.invoke('fs:get-pack-icon', path),
   countFiles: (path: string) => ipcRenderer.invoke('fs:count-files', path),
   getTempDir: () => ipcRenderer.invoke('sys:get-temp-dir'),
   openExternal: (url: string) => ipcRenderer.invoke('sys:open-external', url),

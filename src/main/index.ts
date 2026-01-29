@@ -197,6 +197,32 @@ function setupHandlers() {
     }
   })
 
+  ipcMain.handle('fs:get-pack-icon', async (_, path: string) => {
+    try {
+      if (path.toLowerCase().endsWith('.zip')) {
+        const data = await fs.promises.readFile(path)
+        const unzipped = fflate.unzipSync(new Uint8Array(data), {
+          filter: (file) => file.name === 'pack.png' || file.name === './pack.png'
+        })
+        
+        const iconKey = Object.keys(unzipped).find(k => k.endsWith('pack.png'))
+        if (iconKey && unzipped[iconKey]) {
+          return Buffer.from(unzipped[iconKey]).toString('base64')
+        }
+      } else {
+        const iconPath = join(path, 'pack.png')
+        if (fs.existsSync(iconPath)) {
+          const buffer = await fs.promises.readFile(iconPath)
+          return buffer.toString('base64')
+        }
+      }
+      return null
+    } catch (error) {
+      console.error('Get pack icon error:', error)
+      return null
+    }
+  })
+
   ipcMain.handle('fs:count-files', async (_, path: string) => {
     let count = 0
     async function scan(dir: string) {
