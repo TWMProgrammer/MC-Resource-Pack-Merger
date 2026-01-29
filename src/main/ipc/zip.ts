@@ -58,6 +58,7 @@ export function setupZipHandlers() {
         }
       }
 
+      console.log(`[zip:extract] fflate success: ${zipPath}`)
       return { success: true, errors, method: 'native' }
     } catch (error) {
       console.warn('[zip:extract] fflate failed, trying PowerShell fallback...', error)
@@ -69,6 +70,7 @@ export function setupZipHandlers() {
           const command = `powershell -Command "Expand-Archive -LiteralPath '${normalizedZipPath}' -DestinationPath '${normalizedTargetPath}' -Force"`
           
           await execAsync(command)
+          console.log(`[zip:extract] PowerShell success: ${zipPath}`)
           return { success: true, errors: [], method: 'powershell' }
         }
         throw error

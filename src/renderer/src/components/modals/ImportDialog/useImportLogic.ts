@@ -42,6 +42,7 @@ export const useImportLogic = () => {
     sourceRoot: string,
     targetRoot: string,
     relPath: string,
+    res: 'skip' | 'overwrite',
     progress?: { current: number; total: number }
   ): Promise<ImportItem[]> => {
     const currentPath = relPath ? `${sourceRoot}/${relPath}` : sourceRoot
@@ -98,7 +99,7 @@ export const useImportLogic = () => {
       }
 
       const children = entry.isDirectory
-        ? await scanDirectory(sourceRoot, targetRoot, entryRelPath, progress)
+        ? await scanDirectory(sourceRoot, targetRoot, entryRelPath, res, progress)
         : undefined
 
       let hasChanges = false
@@ -121,7 +122,7 @@ export const useImportLogic = () => {
         name: entry.name,
         isDirectory: entry.isDirectory,
         status,
-        action: status === 'conflict' ? defaultResolution : (status === 'identical' ? 'skip' : 'copy'),
+        action: status === 'conflict' ? res : (status === 'identical' ? 'skip' : 'copy'),
         children,
         hasChanges,
         hasConflict
@@ -131,7 +132,7 @@ export const useImportLogic = () => {
     }
 
     return items
-  }, [defaultResolution])
+  }, [])
 
   useEffect(() => {
     if (activeModal !== 'import' || !importSource || !targetPack) return
@@ -165,6 +166,7 @@ export const useImportLogic = () => {
           if (!result.success) {
             throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
           }
+          console.log(`[import] source zip extracted: ${sourcePath}`)
           sourcePath = extractPath
           setTempRoot(extractPath)
         }
@@ -180,6 +182,7 @@ export const useImportLogic = () => {
           if (!result.success) {
             throw new Error(`Failed to extract Target ZIP: ${result.errors.join(', ')}`)
           }
+          console.log(`[import] target zip extracted: ${targetPath}`)
           targetPath = extractPath
           setTargetTempRoot(extractPath)
         }
@@ -204,7 +207,7 @@ export const useImportLogic = () => {
         const totalFiles = await window.api.countFiles(adjustedRoot)
         setScanProgress({ current: 0, total: totalFiles, file: 'Starting analysis...' })
 
-        const scannedItems = await scanDirectory(adjustedRoot, targetPath, '', { current: 0, total: totalFiles })
+        const scannedItems = await scanDirectory(adjustedRoot, targetPath, '', defaultResolution, { current: 0, total: totalFiles })
         setScanProgress(null)
         setItems(scannedItems)
 
@@ -222,6 +225,7 @@ export const useImportLogic = () => {
         setInitialOpenState(state)
 
         updateStats(scannedItems)
+        console.log(`[import] analysis complete: ${scannedItems.length} items found`)
         setAnalyzing(false)
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err))
@@ -234,7 +238,7 @@ export const useImportLogic = () => {
     return () => {
       if (cleanupProgress) cleanupProgress()
     }
-  }, [activeModal, importSource, targetPack, scanDirectory, updateStats])
+  }, [activeModal, importSource, targetPack])
 
   const handleImport = async () => {
     if (!importRoot || !actualTarget || !importSource || !targetPack) return
@@ -326,7 +330,7 @@ export const useImportLogic = () => {
     const updateTree = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
         if (node.status === 'conflict') {
-          return { ...node, action: res }
+          return { ...node, action: res, resolved: true }
         }
         if (node.children) {
           return { ...node, children: updateTree(node.children) }
