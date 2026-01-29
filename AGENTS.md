@@ -12,17 +12,25 @@ To build the application and verify changes:
 
 -   **Target App**: A focused version of the original RPM, specifically for merging resource packs.
 -   **Core Merging Logic**: 
-    -   `src/renderer/src/utils/modelResolution.ts`: Logic for identifying conflicts between packs.
-    -   `src/renderer/src/components/modals/DiffViewer`: Components for resolving text, JSON, and image conflicts.
-    -   `src/renderer/src/components/modals/ImportDialog.tsx`: The primary workflow for scanning, analyzing, and importing source packs into a target.
+    -   `src/renderer/src/utils/modelResolution/`: Modular logic for identifying conflicts.
+    -   `src/renderer/src/components/modals/DiffViewer/`: Modular components for resolving conflicts.
+        -   `index.tsx`: Main entry point.
+        -   `DiffHeader.tsx`, `DiffPanels.tsx`, `DiffFooter.tsx`: UI layout components.
+        -   `resolution/`: Specialized resolution UI for JSON and Text.
+        -   `jsonDiff.ts`, `contentMerge.ts`: Focused utility logic.
+    -   `src/renderer/src/components/modals/ImportDialog/`: Workflow for scanning and importing.
+-   **Main Process (IPC)**:
+    -   `src/main/ipc/`: Modularized IPC handlers (dialogs, filesystem, zip, etc.).
 -   **Visual Components**:
+    -   `src/renderer/src/components/layout/`: Extracted App sections (TargetPack, SourceQueue, GlobalActions).
     -   `src/renderer/src/components/LoadingOverlay.tsx`: Global loading screen.
-    -   `src/renderer/src/components/TitleBar.tsx` & `src/renderer/src/components/TopBar.tsx`: Layout and navigation.
+    -   `src/renderer/src/components/TitleBar.tsx`: Layout and navigation.
 -   **State Management**: `src/renderer/src/store/useAppStore.ts` handles the state of the target pack and current merge operations.
 
 ## Key Instructions for Agents
 
-1.  **Preserve Visuals**: Always maintain the original app's visual identity (loading screens, status text, UI components).
-2.  **Focus on Merging**: Prioritize the workflow of adding source packs to a target pack and resolving conflicts.
-3.  **Dependency Awareness**: Use `window.api` (defined in `src/preload`) for all filesystem operations to ensure Electron security and compatibility.
-4.  **Verification**: After modifying merge logic, verify that conflict detection and resolution still correctly update the target filesystem.
+1.  **Preserve Visuals**: Always maintain the original app's visual identity.
+2.  **Focus on Merging**: Prioritize the workflow of adding source packs and resolving conflicts.
+3.  **Modular Architecture**: Keep files under 200 lines. Split large components into sub-components, custom hooks (`use...`), and utility files.
+4.  **Dependency Awareness**: Use `window.api` for all filesystem operations.
+5.  **Verification**: After modifying merge logic, verify that conflict detection and resolution still correctly update the target filesystem.
