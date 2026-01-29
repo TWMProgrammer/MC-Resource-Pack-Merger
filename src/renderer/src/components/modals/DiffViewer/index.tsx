@@ -416,21 +416,21 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
               <Button
                 variant="outline"
                 onClick={() => handleSimpleResolve('skip')}
-                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold transition-all"
+                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white hover:text-black hover:border-white text-text-primary font-bold transition-all"
               >
                 Keep Current
               </Button>
               <Button
                 variant="outline"
                 onClick={() => handleSimpleResolve('overwrite')}
-                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold transition-all"
+                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white hover:text-black hover:border-white text-text-primary font-bold transition-all"
               >
                 Use Incoming
               </Button>
               {fileType === 'text' && (
                 <Button
                   onClick={handleSave}
-                  className="h-11 px-8 bg-accent hover:bg-accent/90 text-black font-extrabold rounded-xl transition-all active:scale-95 shadow-lg shadow-accent/10 flex items-center gap-2"
+                  className="h-11 px-8 bg-accent hover:bg-green-600 hover:text-white text-black font-extrabold rounded-xl transition-all active:scale-95 shadow-lg shadow-accent/10 flex items-center gap-2"
                 >
                   <Save size={18} /> SAVE MERGE
                 </Button>

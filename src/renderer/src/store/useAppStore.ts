@@ -115,8 +115,6 @@ export const useAppStore = create<AppState>()(
       name: 'rpm-merger-storage',
       partialize: (state) => ({ 
         settings: state.settings,
-        targetPack: state.targetPack,
-        targetPackIcon: state.targetPackIcon
       }),
     }
   )

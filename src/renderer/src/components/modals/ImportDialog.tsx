@@ -869,7 +869,7 @@ export const ImportDialog = () => {
               <Button
                 onClick={handleImport}
                 disabled={analyzing}
-                className="bg-accent hover:bg-accent/90 text-black font-black text-sm px-8 h-12 rounded-xl shadow-[0_0_20px_rgba(var(--accent-rgb),0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
+                className="bg-accent hover:bg-green-600 hover:text-white text-black font-black text-sm px-8 h-12 rounded-xl shadow-[0_0_20px_rgba(var(--accent-rgb),0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
               >
                 <Zap size={16} fill="currentColor" />
                 IMPORT PACKAGE

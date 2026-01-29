@@ -25,11 +25,9 @@ function App() {
 
   // Load target pack icon on mount if targetPack exists
   useEffect(() => {
-    if (targetPack && !targetPackIcon) {
-      window.api.getPackIcon(targetPack).then(icon => {
-        if (icon) setTargetPack(targetPack, icon)
-      })
-    }
+    // We don't want to remember the target pack between sessions
+    // Clear it on mount to be sure
+    setTargetPack(null)
   }, [])
 
   const handleSelectTarget = async () => {
@@ -285,7 +283,7 @@ function App() {
               </div>
               <Button
                 size="lg"
-                className="px-10 bg-accent hover:bg-accent/90 text-black font-extrabold rounded-xl h-14 transition-all active:scale-95 shadow-xl shadow-accent/10 flex items-center gap-3"
+                className="px-10 bg-accent hover:bg-green-600 hover:text-white text-black font-extrabold rounded-xl h-14 transition-all active:scale-95 shadow-xl shadow-accent/10 flex items-center gap-3"
                 disabled={!targetPack || sourceQueue.length === 0 || sourceQueue.every(s => s.status === 'completed')}
                 onClick={handleMergeAll}
               >
