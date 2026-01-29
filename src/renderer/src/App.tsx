@@ -11,6 +11,67 @@ function App() {
   const targetPack = useAppStore((state) => state.targetPack)
   const setTargetPack = useAppStore((state) => state.setTargetPack)
   const addToQueue = useAppStore((state) => state.addToQueue)
+  const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
+  const setUnzipProgress = useAppStore((state) => state.setUnzipProgress)
+  const setUnzippedPath = useAppStore((state) => state.setUnzippedPath)
+  const setTargetPackUnzippedPath = useAppStore((state) => state.setTargetPackUnzippedPath)
+  const setTargetPackUnzipProgress = useAppStore((state) => state.setTargetPackUnzipProgress)
+
+  useEffect(() => {
+    const cleanup = window.api.onZipProgress((progress) => {
+      setUnzipProgress(progress.path, progress)
+      if (progress.path === targetPack) {
+        setTargetPackUnzipProgress(progress)
+      }
+    })
+    return cleanup
+  }, [setUnzipProgress, setTargetPackUnzipProgress, targetPack])
+
+  const unzipTarget = async (path: string) => {
+    if (!path.toLowerCase().endsWith('.zip')) {
+      setTargetPackUnzippedPath(null)
+      return
+    }
+
+    try {
+      setTargetPackUnzippedPath(null)
+      const tempDir = await window.api.getTempDir()
+      const extractPath = `${tempDir}/rpm_target_${Date.now()}_${Math.random().toString(36).substring(7)}`
+
+      const result = await window.api.extractZip(path, extractPath)
+
+      if (result.success) {
+        setTargetPackUnzippedPath(extractPath)
+      }
+    } catch (err) {
+      console.error('Error unzipping target pack:', err)
+    } finally {
+      setTargetPackUnzipProgress(null)
+    }
+  }
+
+  const unzipPack = async (path: string) => {
+    if (!path.toLowerCase().endsWith('.zip')) return
+
+    try {
+      updateSourceStatus(path, 'unzipping')
+      const tempDir = await window.api.getTempDir()
+      const extractPath = `${tempDir}/rpm_src_${Date.now()}_${Math.random().toString(36).substring(7)}`
+
+      const result = await window.api.extractZip(path, extractPath)
+
+      if (result.success) {
+        setUnzippedPath(path, extractPath)
+        updateSourceStatus(path, 'pending')
+      } else {
+        updateSourceStatus(path, 'error', result.errors.join(', '))
+      }
+    } catch (err) {
+      updateSourceStatus(path, 'error', String(err))
+    } finally {
+      setUnzipProgress(path, null)
+    }
+  }
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
@@ -24,16 +85,17 @@ function App() {
       if (!targetPack) {
         const icon = await window.api.getPackIcon(path)
         setTargetPack(path, icon)
+        if (isZip) {
+          unzipTarget(path)
+        }
         continue
       }
 
+      const icon = await window.api.getPackIcon(path)
+      addToQueue(path, icon)
+
       if (isZip) {
-        const icon = await window.api.getPackIcon(path)
-        addToQueue(path, icon)
-      } else {
-        // Check if it's a folder (if it's not a zip and has no extension it's likely a folder)
-        const icon = await window.api.getPackIcon(path)
-        addToQueue(path, icon)
+        unzipPack(path)
       }
     }
   }

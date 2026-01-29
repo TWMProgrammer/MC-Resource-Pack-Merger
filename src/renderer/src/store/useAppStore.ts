@@ -34,14 +34,18 @@ export const DEFAULT_KEYBINDS: Keybinds = {
 
 export interface SourcePack {
   path: string
-  status: 'pending' | 'analyzing' | 'merging' | 'completed' | 'error'
+  status: 'pending' | 'unzipping' | 'analyzing' | 'merging' | 'completed' | 'error'
   error?: string
   icon?: string | null
+  unzipProgress?: { current: number, total: number, file: string } | null
+  unzippedPath?: string | null
 }
 
 interface AppState {
   targetPack: string | null
   targetPackIcon: string | null
+  targetPackUnzippedPath: string | null
+  targetPackUnzipProgress: { current: number, total: number, file: string } | null
   sourceQueue: SourcePack[]
   activeModal: 'import' | 'settings' | null
   importSource: string | null
@@ -51,11 +55,15 @@ interface AppState {
   isLoading: boolean
 
   setTargetPack: (path: string | null, icon?: string | null) => void
+  setTargetPackUnzippedPath: (path: string | null) => void
+  setTargetPackUnzipProgress: (progress: { current: number, total: number, file: string } | null) => void
   addToQueue: (path: string, icon?: string | null) => void
   removeFromQueue: (path: string) => void
   clearQueue: () => void
   updateSourceStatus: (path: string, status: SourcePack['status'], error?: string) => void
   updateSourceIcon: (path: string, icon: string | null) => void
+  setUnzipProgress: (path: string, progress: { current: number, total: number, file: string } | null) => void
+  setUnzippedPath: (path: string, unzippedPath: string | null) => void
   setActiveModal: (modal: 'import' | 'settings' | null, source?: string) => void
   setZipProgress: (progress: { current: number, total: number, file: string } | null) => void
   setError: (error: string | null) => void
@@ -69,6 +77,8 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       targetPack: null,
       targetPackIcon: null,
+      targetPackUnzippedPath: null,
+      targetPackUnzipProgress: null,
       sourceQueue: [],
       activeModal: null,
       importSource: null,
@@ -79,16 +89,41 @@ export const useAppStore = create<AppState>()(
       },
       isLoading: false,
       
-      setTargetPack: (path, icon) => set({ targetPack: path, targetPackIcon: icon || null }),
+      setTargetPack: (path, icon) => set((state) => {
+        if (state.targetPackUnzippedPath && state.targetPack !== path) {
+          window.api.remove(state.targetPackUnzippedPath).catch(console.error)
+        }
+        return { 
+          targetPack: path, 
+          targetPackIcon: icon || null,
+          targetPackUnzippedPath: state.targetPack === path ? state.targetPackUnzippedPath : null,
+          targetPackUnzipProgress: state.targetPack === path ? state.targetPackUnzipProgress : null
+        }
+      }),
+      setTargetPackUnzippedPath: (path) => set({ targetPackUnzippedPath: path }),
+      setTargetPackUnzipProgress: (progress) => set({ targetPackUnzipProgress: progress }),
       addToQueue: (path, icon) => set((state) => ({ 
         sourceQueue: state.sourceQueue.some(p => p.path === path) 
           ? state.sourceQueue 
           : [...state.sourceQueue, { path, status: 'pending', icon: icon || null }] 
       })),
-      removeFromQueue: (path) => set((state) => ({ 
-        sourceQueue: state.sourceQueue.filter(p => p.path !== path) 
-      })),
-      clearQueue: () => set({ sourceQueue: [] }),
+      removeFromQueue: (path) => set((state) => {
+        const pack = state.sourceQueue.find(p => p.path === path)
+        if (pack?.unzippedPath) {
+          window.api.remove(pack.unzippedPath).catch(console.error)
+        }
+        return { 
+          sourceQueue: state.sourceQueue.filter(p => p.path !== path) 
+        }
+      }),
+      clearQueue: () => set((state) => {
+        state.sourceQueue.forEach(p => {
+          if (p.unzippedPath) {
+            window.api.remove(p.unzippedPath).catch(console.error)
+          }
+        })
+        return { sourceQueue: [] }
+      }),
       updateSourceStatus: (path, status, error) => set((state) => ({
         sourceQueue: state.sourceQueue.map(p => 
           p.path === path ? { ...p, status, error } : p
@@ -97,6 +132,16 @@ export const useAppStore = create<AppState>()(
       updateSourceIcon: (path, icon) => set((state) => ({
         sourceQueue: state.sourceQueue.map(p => 
           p.path === path ? { ...p, icon } : p
+        )
+      })),
+      setUnzipProgress: (path, progress) => set((state) => ({
+        sourceQueue: state.sourceQueue.map(p =>
+          p.path === path ? { ...p, unzipProgress: progress } : p
+        )
+      })),
+      setUnzippedPath: (path, unzippedPath) => set((state) => ({
+        sourceQueue: state.sourceQueue.map(p =>
+          p.path === path ? { ...p, unzippedPath } : p
         )
       })),
       setActiveModal: (modal, source) => set({ activeModal: modal, importSource: source || null }),

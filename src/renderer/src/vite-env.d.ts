@@ -18,7 +18,7 @@ interface ElectronAPI {
   countFiles: (path: string) => Promise<number>
   getTempDir: () => Promise<string>
   openExternal: (url: string) => Promise<void>
-  onZipProgress: (callback: (progress: { current: number, total: number, file: string }) => void) => () => void
+  onZipProgress: (callback: (progress: { path: string, current: number, total: number, file: string }) => void) => () => void
 }
 
 interface Window {

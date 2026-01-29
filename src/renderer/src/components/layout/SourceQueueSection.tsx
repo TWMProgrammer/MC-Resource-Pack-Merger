@@ -1,8 +1,10 @@
-import { Plus, Package, CheckCircle2, Trash2, ArrowRight } from 'lucide-react'
+import { Plus, Package, CheckCircle2, Trash2, ArrowRight, Loader2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { useAppStore } from '../../store/useAppStore'
 import { renderMinecraftText } from '../../utils/minecraftColors'
 import { cn } from '../../lib/utils'
+import { Progress } from '../ui/progress'
+import { useEffect } from 'react'
 
 export const SourceQueueSection = () => {
   const sourceQueue = useAppStore((state) => state.sourceQueue)
@@ -11,18 +13,49 @@ export const SourceQueueSection = () => {
   const removeFromQueue = useAppStore((state) => state.removeFromQueue)
   const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
   const setActiveModal = useAppStore((state) => state.setActiveModal)
+  const setUnzipProgress = useAppStore((state) => state.setUnzipProgress)
+  const setUnzippedPath = useAppStore((state) => state.setUnzippedPath)
+
+  useEffect(() => {
+    const cleanup = window.api.onZipProgress((progress) => {
+      setUnzipProgress(progress.path, progress)
+    })
+    return cleanup
+  }, [setUnzipProgress])
+
+  const unzipPack = async (path: string) => {
+    if (!path.toLowerCase().endsWith('.zip')) return
+
+    try {
+      updateSourceStatus(path, 'unzipping')
+      const tempDir = await window.api.getTempDir()
+      const extractPath = `${tempDir}/rpm_src_${Date.now()}_${Math.random().toString(36).substring(7)}`
+
+      const result = await window.api.extractZip(path, extractPath)
+
+      if (result.success) {
+        setUnzippedPath(path, extractPath)
+        updateSourceStatus(path, 'pending')
+      } else {
+        updateSourceStatus(path, 'error', result.errors.join(', '))
+      }
+    } catch (err) {
+      updateSourceStatus(path, 'error', String(err))
+    } finally {
+      setUnzipProgress(path, null)
+    }
+  }
 
   const handleAddSource = async () => {
     const result = await window.api.selectFile(['zip'], true)
     if (result) {
-      if (Array.isArray(result)) {
-        for (const path of result) {
-          const icon = await window.api.getPackIcon(path)
-          addToQueue(path, icon)
+      const paths = Array.isArray(result) ? result : [result]
+      for (const path of paths) {
+        const icon = await window.api.getPackIcon(path)
+        addToQueue(path, icon)
+        if (path.toLowerCase().endsWith('.zip')) {
+          unzipPack(path)
         }
-      } else {
-        const icon = await window.api.getPackIcon(result)
-        addToQueue(result, icon)
       }
     }
   }
@@ -36,8 +69,14 @@ export const SourceQueueSection = () => {
   }
 
   const handleAnalyze = (path: string) => {
-    updateSourceStatus(path, 'analyzing')
-    setActiveModal('import', path)
+    const source = sourceQueue.find(s => s.path === path)
+    if (source?.status === 'unzipping') {
+      // If still unzipping, we still open the modal, but it will show its own progress
+      setActiveModal('import', path)
+    } else {
+      updateSourceStatus(path, 'analyzing')
+      setActiveModal('import', path)
+    }
   }
 
   return (
@@ -101,6 +140,12 @@ export const SourceQueueSection = () => {
                         <span className="text-[10px] text-green-500 font-bold uppercase tracking-wider">Merged</span>
                       </div>
                     )}
+                    {source.status === 'unzipping' && (
+                      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20">
+                        <Loader2 className="w-3 h-3 text-blue-500 animate-spin" />
+                        <span className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Unzipping</span>
+                      </div>
+                    )}
                     {source.status === 'analyzing' && (
                       <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20">
                         <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
@@ -120,6 +165,19 @@ export const SourceQueueSection = () => {
                     )}
                   </div>
                   <div className="text-[11px] text-text-primary/30 truncate mt-0.5 font-mono">{source.path}</div>
+                  {source.status === 'unzipping' && source.unzipProgress && (
+                    <div className="mt-2 w-full max-w-[200px]">
+                      <div className="flex justify-between text-[9px] text-blue-400 mb-1 font-bold uppercase tracking-tighter">
+                        <span className="truncate max-w-[120px]">{source.unzipProgress.file}</span>
+                        <span>{Math.round((source.unzipProgress.current / (source.unzipProgress.total || 1)) * 100)}%</span>
+                      </div>
+                      <Progress
+                        value={(source.unzipProgress.current / (source.unzipProgress.total || 1)) * 100}
+                        className="h-1 bg-blue-500/10"
+                        indicatorClassName="bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button

@@ -14,11 +14,11 @@ export function setupZipHandlers() {
 
     try {
       console.log(`[zip:extract] fflate attempt: ${zipPath} -> ${targetPath}`)
-      event.sender.send('zip:progress', { current: 0, total: 0, file: 'Reading archive...' })
+      event.sender.send('zip:progress', { path: zipPath, current: 0, total: 0, file: 'Reading archive...' })
       
       const data = await fs.promises.readFile(zipPath)
       
-      event.sender.send('zip:progress', { current: 0, total: 0, file: 'Decompressing...' })
+      event.sender.send('zip:progress', { path: zipPath, current: 0, total: 0, file: 'Decompressing...' })
       
       const unzipped = fflate.unzipSync(new Uint8Array(data))
       const filenames = Object.keys(unzipped)
@@ -35,6 +35,7 @@ export function setupZipHandlers() {
 
         try {
           event.sender.send('zip:progress', {
+            path: zipPath,
             current: i + 1,
             total,
             file: filename

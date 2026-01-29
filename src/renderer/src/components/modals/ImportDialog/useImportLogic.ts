@@ -4,7 +4,15 @@ import { ImportItem, ImportStatus, Action } from './types'
 import { isDeepEqual } from './utils'
 
 export const useImportLogic = () => {
-  const { activeModal, importSource, targetPack, sourceQueue, setActiveModal } = useAppStore()
+  const { 
+    activeModal, 
+    importSource, 
+    targetPack, 
+    sourceQueue, 
+    setActiveModal,
+    targetPackUnzippedPath,
+    targetPackUnzipProgress
+  } = useAppStore()
   const [items, setItems] = useState<ImportItem[]>([])
   const [conflicts, setConflicts] = useState<ImportItem[]>([])
   const [newCount, setNewCount] = useState(0)
@@ -160,39 +168,110 @@ export const useImportLogic = () => {
 
       try {
         if (sourcePath.toLowerCase().endsWith('.zip')) {
-          cleanupProgress = window.api.onZipProgress((progress) => {
-            setZipProgress(progress)
-          })
+          const source = sourceQueue.find(s => s.path === sourcePath)
+          
+          if (source?.unzippedPath) {
+            console.log(`[import] source already unzipped at: ${source.unzippedPath}`)
+            sourcePath = source.unzippedPath
+            // DO NOT setTempRoot(sourcePath) because we don't want to delete it on close
+          } else {
+            // Check if it's currently unzipping in background
+            if (source?.status === 'unzipping') {
+              console.log(`[import] source is unzipping in background, waiting...`)
+              // Sync zip progress with the one from store
+              cleanupProgress = window.api.onZipProgress((progress) => {
+                if (progress.path === sourcePath) {
+                  setZipProgress(progress)
+                }
+              })
+              
+              // We need to wait for it to finish. 
+              // We can poll the store or just wait for the status to change.
+              // For simplicity, let's just wait until source.unzippedPath is available
+              while (true) {
+                const currentSource = useAppStore.getState().sourceQueue.find(s => s.path === sourcePath)
+                if (currentSource?.unzippedPath) {
+                  sourcePath = currentSource.unzippedPath
+                  // DO NOT setTempRoot(sourcePath)
+                  break
+                }
+                if (currentSource?.status === 'error') {
+                  throw new Error(currentSource.error || 'Failed to unzip source pack')
+                }
+                await new Promise(resolve => setTimeout(resolve, 500))
+              }
+            } else {
+              // Not unzipping and no unzipped path, start unzipping now (fallback)
+              cleanupProgress = window.api.onZipProgress((progress) => {
+                if (progress.path === sourcePath) {
+                  setZipProgress(progress)
+                }
+              })
 
-          const tempDir = await window.api.getTempDir()
-          const extractPath = `${tempDir}/rpm_import_src_${Date.now()}`
-          const result = await window.api.extractZip(sourcePath, extractPath)
+              const tempDir = await window.api.getTempDir()
+              const extractPath = `${tempDir}/rpm_import_src_${Date.now()}`
+              const result = await window.api.extractZip(sourcePath, extractPath)
 
+              if (!result.success) {
+                throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
+              }
+              console.log(`[import] source zip extracted: ${sourcePath}`)
+              sourcePath = extractPath
+              setTempRoot(extractPath)
+            }
+          }
+          
           if (cleanupProgress) cleanupProgress()
           setZipProgress(null)
-
-          if (!result.success) {
-            throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
-          }
-          console.log(`[import] source zip extracted: ${sourcePath}`)
-          sourcePath = extractPath
-          setTempRoot(extractPath)
         }
 
         if (targetPath.toLowerCase().endsWith('.zip')) {
-          const tempDir = await window.api.getTempDir()
-          const extractPath = `${tempDir}/rpm_import_target_${Date.now()}`
+          if (targetPackUnzippedPath) {
+            console.log(`[import] target already unzipped at: ${targetPackUnzippedPath}`)
+            targetPath = targetPackUnzippedPath
+            // DO NOT setTargetTempRoot(targetPath)
+          } else {
+            // Check if it's currently unzipping in background
+            if (targetPackUnzipProgress || !targetPackUnzippedPath) {
+               console.log(`[import] target is unzipping in background, waiting...`)
+               // Sync zip progress
+               const cleanupTargetProgress = window.api.onZipProgress((progress) => {
+                 if (progress.path === targetPack) {
+                   setZipProgress(progress)
+                 }
+               })
 
-          setZipProgress({ current: 0, total: 0, file: 'Extracting target ZIP...' })
-          const result = await window.api.extractZip(targetPath, extractPath)
-          setZipProgress(null)
+               while (true) {
+                 const currentState = useAppStore.getState()
+                 if (currentState.targetPackUnzippedPath) {
+                   targetPath = currentState.targetPackUnzippedPath
+                   // DO NOT setTargetTempRoot(targetPath)
+                   break
+                 }
+                 // If target pack changed while waiting, we should probably abort or handle it
+                 if (currentState.targetPack !== targetPack) {
+                   throw new Error('Target pack changed during extraction')
+                 }
+                 await new Promise(resolve => setTimeout(resolve, 500))
+               }
+               cleanupTargetProgress()
+            } else {
+              // Fallback
+              const tempDir = await window.api.getTempDir()
+              const extractPath = `${tempDir}/rpm_import_target_${Date.now()}`
 
-          if (!result.success) {
-            throw new Error(`Failed to extract Target ZIP: ${result.errors.join(', ')}`)
+              setZipProgress({ current: 0, total: 0, file: 'Extracting target ZIP...' })
+              const result = await window.api.extractZip(targetPath, extractPath)
+              setZipProgress(null)
+
+              if (!result.success) {
+                throw new Error(`Failed to extract Target ZIP: ${result.errors.join(', ')}`)
+              }
+              console.log(`[import] target zip extracted: ${targetPath}`)
+              targetPath = extractPath
+              setTargetTempRoot(extractPath)
+            }
           }
-          console.log(`[import] target zip extracted: ${targetPath}`)
-          targetPath = extractPath
-          setTargetTempRoot(extractPath)
         }
         setActualTarget(targetPath)
         setImportRoot(sourcePath)

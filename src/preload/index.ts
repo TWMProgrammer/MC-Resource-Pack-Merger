@@ -20,7 +20,7 @@ const api = {
   countFiles: (path: string) => ipcRenderer.invoke('fs:count-files', path),
   getTempDir: () => ipcRenderer.invoke('sys:get-temp-dir'),
   openExternal: (url: string) => ipcRenderer.invoke('sys:open-external', url),
-  onZipProgress: (callback: (progress: { current: number, total: number, file: string }) => void) => {
+  onZipProgress: (callback: (progress: { path: string, current: number, total: number, file: string }) => void) => {
     const listener = (_event: any, value: any) => callback(value)
     ipcRenderer.on('zip:progress', listener)
     return () => ipcRenderer.removeListener('zip:progress', listener)

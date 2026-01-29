@@ -1,17 +1,58 @@
-import { Package } from 'lucide-react'
+import { Package, Loader2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { useAppStore } from '../../store/useAppStore'
+import { Progress } from '../ui/progress'
+import { useEffect } from 'react'
 
 export const TargetPackSection = () => {
   const targetPack = useAppStore((state) => state.targetPack)
   const targetPackIcon = useAppStore((state) => state.targetPackIcon)
+  const targetPackUnzippedPath = useAppStore((state) => state.targetPackUnzippedPath)
+  const targetPackUnzipProgress = useAppStore((state) => state.targetPackUnzipProgress)
   const setTargetPack = useAppStore((state) => state.setTargetPack)
+  const setTargetPackUnzippedPath = useAppStore((state) => state.setTargetPackUnzippedPath)
+  const setTargetPackUnzipProgress = useAppStore((state) => state.setTargetPackUnzipProgress)
+
+  useEffect(() => {
+    const cleanup = window.api.onZipProgress((progress) => {
+      if (progress.path === targetPack) {
+        setTargetPackUnzipProgress(progress)
+      }
+    })
+    return cleanup
+  }, [targetPack, setTargetPackUnzipProgress])
+
+  const unzipTarget = async (path: string) => {
+    if (!path.toLowerCase().endsWith('.zip')) {
+      setTargetPackUnzippedPath(null)
+      return
+    }
+
+    try {
+      setTargetPackUnzippedPath(null)
+      const tempDir = await window.api.getTempDir()
+      const extractPath = `${tempDir}/rpm_target_${Date.now()}_${Math.random().toString(36).substring(7)}`
+
+      const result = await window.api.extractZip(path, extractPath)
+
+      if (result.success) {
+        setTargetPackUnzippedPath(extractPath)
+      } else {
+        console.error('Failed to unzip target pack:', result.errors)
+      }
+    } catch (err) {
+      console.error('Error unzipping target pack:', err)
+    } finally {
+      setTargetPackUnzipProgress(null)
+    }
+  }
 
   const handleSelectTarget = async () => {
     const result = await window.api.selectFolder()
     if (result) {
       const icon = await window.api.getPackIcon(result)
       setTargetPack(result, icon)
+      setTargetPackUnzippedPath(null)
     }
   }
 
@@ -20,6 +61,7 @@ export const TargetPackSection = () => {
     if (result && typeof result === 'string') {
       const icon = await window.api.getPackIcon(result)
       setTargetPack(result, icon)
+      unzipTarget(result)
     }
   }
 
@@ -45,8 +87,33 @@ export const TargetPackSection = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex-1 bg-black/40 p-4 rounded-xl border border-white/5 text-sm truncate font-medium text-text-primary/70 backdrop-blur-sm">
-            {targetPack || <span className="text-text-primary/20 italic">No target pack selected</span>}
+          <div className="flex-1 bg-black/40 p-4 rounded-xl border border-white/5 text-sm truncate font-medium text-text-primary/70 backdrop-blur-sm relative min-h-[52px] flex items-center">
+            {targetPack ? (
+              <div className="flex flex-col w-full">
+                <span className="truncate">{targetPack}</span>
+                {targetPack.toLowerCase().endsWith('.zip') && !targetPackUnzippedPath && targetPackUnzipProgress && (
+                  <div className="mt-2 w-full">
+                    <div className="flex justify-between text-[9px] text-accent mb-1 font-bold uppercase tracking-tighter">
+                      <span className="truncate max-w-[200px]">{targetPackUnzipProgress.file}</span>
+                      <span>{Math.round((targetPackUnzipProgress.current / (targetPackUnzipProgress.total || 1)) * 100)}%</span>
+                    </div>
+                    <Progress
+                      value={(targetPackUnzipProgress.current / (targetPackUnzipProgress.total || 1)) * 100}
+                      className="h-1 bg-accent/10"
+                      indicatorClassName="bg-accent shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]"
+                    />
+                  </div>
+                )}
+                {targetPack.toLowerCase().endsWith('.zip') && !targetPackUnzippedPath && !targetPackUnzipProgress && (
+                  <div className="flex items-center gap-2 mt-1 text-[10px] text-accent font-bold uppercase tracking-wider">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Initializing...
+                  </div>
+                )}
+              </div>
+            ) : (
+              <span className="text-text-primary/20 italic">No target pack selected</span>
+            )}
           </div>
           <div className="flex gap-2">
             <Button
