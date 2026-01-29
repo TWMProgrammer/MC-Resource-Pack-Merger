@@ -52,14 +52,14 @@ export const TargetPackSection = () => {
             <Button
               onClick={handleSelectTarget}
               variant="outline"
-              className="bg-white hover:bg-white/90 text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95"
+              className="bg-white hover:bg-[#e2e2e2] hover:scale-[1.02] text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95 shadow-lg hover:shadow-white/10"
             >
               Select Folder
             </Button>
             <Button
               onClick={handleSelectTargetZip}
               variant="outline"
-              className="bg-white hover:bg-white/90 text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95"
+              className="bg-white hover:bg-[#e2e2e2] hover:scale-[1.02] text-black border-none font-bold rounded-xl h-12 px-6 transition-all active:scale-95 shadow-lg hover:shadow-white/10"
             >
               Select ZIP
             </Button>

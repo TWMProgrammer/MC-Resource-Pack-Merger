@@ -55,20 +55,20 @@ export const SourceQueueSection = () => {
 
         <div className="flex gap-3">
           <Button
-            onClick={handleAddSource}
-            size="sm"
-            variant="outline"
-            className="gap-2 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold rounded-xl h-10 px-4 transition-all"
-          >
-            <Plus className="w-4 h-4" /> Add ZIPs
-          </Button>
-          <Button
             onClick={handleAddSourceFolder}
             size="sm"
             variant="outline"
-            className="gap-2 bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold rounded-xl h-10 px-4 transition-all"
+            className="gap-2 bg-white/5 border-white/10 hover:bg-white hover:border-white text-text-primary hover:text-black font-bold rounded-xl h-10 px-4 transition-all"
           >
             <Plus className="w-4 h-4" /> Add Folder
+          </Button>
+          <Button
+            onClick={handleAddSource}
+            size="sm"
+            variant="outline"
+            className="gap-2 bg-white/5 border-white/10 hover:bg-white hover:border-white text-text-primary hover:text-black font-bold rounded-xl h-10 px-4 transition-all"
+          >
+            <Plus className="w-4 h-4" /> Add ZIPs
           </Button>
         </div>
       </div>
@@ -140,7 +140,7 @@ export const SourceQueueSection = () => {
                         ? "bg-white/5 text-text-primary/20 border border-white/5 cursor-default"
                         : (!targetPack
                           ? "bg-white/20 text-text-primary/40 border border-white/10 cursor-not-allowed"
-                          : "bg-white hover:bg-white/90 text-black border-none active:scale-95 shadow-lg shadow-white/5")
+                          : "bg-white hover:bg-[#e2e2e2] hover:scale-[1.02] text-black border-none active:scale-95 shadow-lg shadow-white/5 hover:shadow-white/10")
                     )}
                   >
                     {source.status === 'completed' ? 'Merged' : 'Analyze'} <ArrowRight className="w-3 h-3" />
