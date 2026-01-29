@@ -146,6 +146,9 @@ export const useImportLogic = () => {
 
     const init = async () => {
       setAnalyzing(true)
+      setItems([])
+      setConflicts([])
+      setNewCount(0)
       setError(null)
       setZipProgress(null)
       setScanProgress(null)
