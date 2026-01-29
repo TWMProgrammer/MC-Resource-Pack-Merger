@@ -315,11 +315,28 @@ export const useImportLogic = () => {
         c.status === 'new' || c.hasChanges
       )
 
+      // Cascade action UP: if all children have the same action, folder gets that action
+      const firstAction = updatedChildren[0]?.action
+      const allSameAction = updatedChildren.every(c => c.action === firstAction)
+      let newAction = node.action
+      if (allSameAction && firstAction) {
+        newAction = firstAction
+      }
+
       let newStatus: ImportStatus = node.status
       if (hasUnresolvedConflict) {
         newStatus = 'conflict'
       } else if (hasChanges) {
-        newStatus = 'new'
+        // If all children are resolved, the status should follow the action
+        if (newAction === 'overwrite') {
+          newStatus = 'conflict'
+        } else if (newAction === 'copy') {
+          newStatus = 'new'
+        } else if (newAction === 'skip') {
+          newStatus = 'identical'
+        } else {
+          newStatus = 'new'
+        }
       } else {
         newStatus = 'identical'
       }
@@ -328,8 +345,10 @@ export const useImportLogic = () => {
         ...node,
         children: updatedChildren,
         status: newStatus,
+        action: newAction,
         hasConflict: hasUnresolvedConflict,
-        hasChanges: hasChanges
+        hasChanges: hasChanges,
+        resolved: !hasUnresolvedConflict && node.status === 'conflict' ? true : node.resolved
       }
     })
   }, [])
@@ -357,7 +376,21 @@ export const useImportLogic = () => {
       return nodes.map(node => {
         if (node.path === itemPath) {
           const resolved = node.status === 'conflict' ? true : node.resolved
-          return { ...node, action, resolved }
+          
+          // Cascade DOWN: update all children to the same action
+          const updatedNode = { ...node, action, resolved }
+          if (updatedNode.children) {
+            const cascadeDown = (children: ImportItem[]): ImportItem[] => {
+              return children.map(child => ({
+                ...child,
+                action,
+                resolved: child.status === 'conflict' ? true : child.resolved,
+                children: child.children ? cascadeDown(child.children) : undefined
+              }))
+            }
+            updatedNode.children = cascadeDown(updatedNode.children)
+          }
+          return updatedNode
         }
         if (node.children) {
           return { ...node, children: updateTree(node.children) }

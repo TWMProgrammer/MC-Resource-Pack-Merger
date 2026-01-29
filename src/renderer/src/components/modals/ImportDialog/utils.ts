@@ -14,3 +14,8 @@ export const isDeepEqual = (obj1: any, obj2: any): boolean => {
 
   return true
 }
+
+export const isImageFile = (fileName: string): boolean => {
+  const extension = fileName.split('.').pop()?.toLowerCase()
+  return !!extension && ['png', 'jpg', 'jpeg', 'gif'].includes(extension)
+}

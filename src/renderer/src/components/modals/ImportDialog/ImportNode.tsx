@@ -2,6 +2,7 @@ import { NodeApi } from 'react-arborist'
 import { motion } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
 import { ImportItem } from './types'
+import { isImageFile } from './utils'
 import { getFileIcon } from '../../../utils/fileIcons'
 import { renderMinecraftText } from '../../../utils/minecraftColors'
 import { cn } from '@/lib/utils'
@@ -20,6 +21,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
   const isConflict = item.status === 'conflict'
   const isNew = item.status === 'new'
   const isIdentical = item.status === 'identical'
+  const isImage = isImageFile(item.name)
 
   return (
     <div
@@ -86,12 +88,12 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
 
         <div className={cn(
           "flex items-center bg-white/5 rounded-lg p-1 gap-1 border border-white/5 transition-opacity duration-200",
-          item.resolved && "opacity-50 pointer-events-none"
+          item.resolved && !isImage && "opacity-50 pointer-events-none"
         )}>
           <Button
             variant="ghost"
             size="sm"
-            disabled={item.resolved}
+            disabled={item.resolved && !isImage}
             onClick={() => onChangeAction(item.path, 'skip')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
@@ -103,7 +105,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           <Button
             variant="ghost"
             size="sm"
-            disabled={item.resolved}
+            disabled={(item.resolved && !isImage) || isConflict}
             onClick={() => onChangeAction(item.path, 'copy')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
@@ -115,7 +117,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           <Button
             variant="ghost"
             size="sm"
-            disabled={item.resolved}
+            disabled={(item.resolved && !isImage) || isNew}
             onClick={() => onChangeAction(item.path, 'overwrite')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
