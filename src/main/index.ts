@@ -12,8 +12,8 @@ const execAsync = promisify(exec)
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1300,
+    height: 900,
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#1e1e1e',

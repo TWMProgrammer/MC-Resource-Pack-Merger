@@ -109,10 +109,10 @@ function App() {
     >
       <TitleBar />
 
-      <main className="flex-1 overflow-auto p-8 max-w-5xl mx-auto w-full">
-        <div className="space-y-10">
+      <main className="flex-1 flex flex-col p-8 max-w-5xl mx-auto w-full min-h-0 overflow-hidden">
+        <div className="flex flex-col h-full gap-6">
           {/* Target Pack Section */}
-          <section className="bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative overflow-hidden group">
+          <section className="bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative overflow-hidden group flex-shrink-0">
             <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none transition-opacity group-hover:opacity-[0.05]">
               <Package size={120} />
             </div>
@@ -157,8 +157,8 @@ function App() {
           </section>
 
           {/* Source Packs Section */}
-          <section className="bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative overflow-hidden">
-            <div className="flex justify-between items-center mb-8">
+          <section className="flex-1 min-h-0 bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative flex flex-col overflow-hidden">
+            <div className="flex justify-between items-center mb-6 flex-shrink-0">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500 shadow-inner border border-green-500/10">
                   <Plus size={24} />
@@ -189,84 +189,86 @@ function App() {
               </div>
             </div>
 
-            {sourceQueue.length === 0 ? (
-              <div className="border-2 border-dashed border-white/5 rounded-2xl p-16 text-center group hover:border-white/10 transition-colors">
-                <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 text-text-primary/20 group-hover:text-text-primary/40 transition-colors">
-                  <Plus size={32} />
+            <div className="flex-1 overflow-y-auto pr-2 min-h-0">
+              {sourceQueue.length === 0 ? (
+                <div className="h-full border-2 border-dashed border-white/5 rounded-2xl flex flex-col items-center justify-center p-8 text-center group hover:border-white/10 transition-colors">
+                  <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 text-text-primary/20 group-hover:text-text-primary/40 transition-colors">
+                    <Plus size={32} />
+                  </div>
+                  <p className="text-text-primary/30 font-medium">Drag and drop ZIP files here or use the buttons above</p>
                 </div>
-                <p className="text-text-primary/30 font-medium">Drag and drop ZIP files here or use the buttons above</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {sourceQueue.map((source) => (
-                  <div key={source.path} className="flex items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/5 group hover:border-white/10 transition-all backdrop-blur-sm">
-                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-text-primary/40 group-hover:text-text-primary/60 transition-colors overflow-hidden">
-                      {source.icon ? (
-                        <img src={`data:image/png;base64,${source.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
-                      ) : (
-                        <Package size={20} />
-                      )}
-                    </div>
-                    <div className="flex-1 truncate text-sm">
-                      <div className="flex items-center gap-3">
-                        <span className="font-bold text-[15px]">{renderMinecraftText(source.path.split(/[\\/]/).pop() || '')}</span>
-                        {source.status === 'completed' && (
-                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
-                            <CheckCircle2 className="w-3 h-3 text-green-500" />
-                            <span className="text-[10px] text-green-500 font-bold uppercase tracking-wider">Merged</span>
-                          </div>
-                        )}
-                        {source.status === 'analyzing' && (
-                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                            <span className="text-[10px] text-accent font-bold uppercase tracking-wider">Analyzing</span>
-                          </div>
-                        )}
-                        {source.status === 'merging' && (
-                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse" />
-                            <span className="text-[10px] text-yellow-500 font-bold uppercase tracking-wider">Merging</span>
-                          </div>
-                        )}
-                        {source.status === 'error' && (
-                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20">
-                            <span className="text-[10px] text-red-500 font-bold uppercase tracking-wider">Error</span>
-                          </div>
+              ) : (
+                <div className="space-y-3">
+                  {sourceQueue.map((source) => (
+                    <div key={source.path} className="flex items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/5 group hover:border-white/10 transition-all backdrop-blur-sm">
+                      <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-text-primary/40 group-hover:text-text-primary/60 transition-colors overflow-hidden">
+                        {source.icon ? (
+                          <img src={`data:image/png;base64,${source.icon}`} alt="Pack Icon" className="w-full h-full object-cover" />
+                        ) : (
+                          <Package size={20} />
                         )}
                       </div>
-                      <div className="text-[11px] text-text-primary/30 truncate mt-0.5 font-mono">{source.path}</div>
+                      <div className="flex-1 truncate text-sm">
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-[15px]">{renderMinecraftText(source.path.split(/[\\/]/).pop() || '')}</span>
+                          {source.status === 'completed' && (
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
+                              <CheckCircle2 className="w-3 h-3 text-green-500" />
+                              <span className="text-[10px] text-green-500 font-bold uppercase tracking-wider">Merged</span>
+                            </div>
+                          )}
+                          {source.status === 'analyzing' && (
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20">
+                              <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                              <span className="text-[10px] text-accent font-bold uppercase tracking-wider">Analyzing</span>
+                            </div>
+                          )}
+                          {source.status === 'merging' && (
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20">
+                              <div className="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse" />
+                              <span className="text-[10px] text-yellow-500 font-bold uppercase tracking-wider">Merging</span>
+                            </div>
+                          )}
+                          {source.status === 'error' && (
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20">
+                              <span className="text-[10px] text-red-500 font-bold uppercase tracking-wider">Error</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-text-primary/30 truncate mt-0.5 font-mono">{source.path}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeFromQueue(source.path)}
+                          className="text-text-primary/20 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleAnalyze(source.path)}
+                          disabled={!targetPack || source.status === 'completed'}
+                          className={cn(
+                            "gap-2 font-bold rounded-lg h-9 px-4 transition-all",
+                            source.status === 'completed'
+                              ? "bg-white/5 text-text-primary/20 border border-white/5 cursor-default"
+                              : "bg-white hover:bg-white/90 text-black border-none active:scale-95 shadow-lg shadow-white/5"
+                          )}
+                        >
+                          {source.status === 'completed' ? 'Merged' : 'Analyze'} <ArrowRight className="w-3 h-3" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => removeFromQueue(source.path)}
-                        className="text-text-primary/20 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-all"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleAnalyze(source.path)}
-                        disabled={!targetPack || source.status === 'completed'}
-                        className={cn(
-                          "gap-2 font-bold rounded-lg h-9 px-4 transition-all",
-                          source.status === 'completed'
-                            ? "bg-white/5 text-text-primary/20 border border-white/5 cursor-default"
-                            : "bg-white hover:bg-white/90 text-black border-none active:scale-95 shadow-lg shadow-white/5"
-                        )}
-                      >
-                        {source.status === 'completed' ? 'Merged' : 'Analyze'} <ArrowRight className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
 
           {/* Actions Section */}
-          <div className="flex justify-between items-center bg-[#111] p-6 rounded-2xl border border-white/5 shadow-2xl">
+          <div className="flex justify-between items-center bg-[#111] p-6 rounded-2xl border border-white/5 shadow-2xl flex-shrink-0">
             <Button
               variant="ghost"
               onClick={clearQueue}
