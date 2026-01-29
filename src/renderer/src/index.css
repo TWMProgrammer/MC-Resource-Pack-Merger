@@ -80,30 +80,29 @@ html, body, #root {
   margin: 0;
   overflow: hidden;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #1e1e1e;
+  background-color: #0a0a0a;
   color: #cccccc;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1e1e1e; 
+  background: transparent; 
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4e4e52; 
-  border-radius: 5px;
-  border: 2px solid #1e1e1e;
+  background: rgba(255, 255, 255, 0.1); 
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6e6e72; 
+  background: rgba(255, 255, 255, 0.2); 
 }
 
 ::-webkit-scrollbar-corner {
-  background: #1e1e1e;
+  background: transparent;
 }

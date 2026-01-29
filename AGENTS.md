@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Build and Test
-
+All changes to the codebase should be tested by building.
 To build the application and verify changes:
 
 1.  Open a terminal in the `Resource Pack Merger` directory.

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { Save } from 'lucide-react'
+import { Save, AlertTriangle, FileCode } from 'lucide-react'
 import * as Diff from 'diff'
 import { DiffViewerProps, MergeBlock, FileType, SubConflict } from './types'
 import { logicalJsonDiff, getJoinedContent } from './utils'
@@ -236,29 +236,55 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent hideClose className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0 bg-bg-dark border-white/10 overflow-hidden">
+      <DialogContent hideClose className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0 bg-[#0a0a0a] border-white/5 overflow-hidden shadow-2xl rounded-2xl">
         {/* HEADER */}
-        <div className="h-14 border-b border-white/5 flex items-center justify-between px-4 bg-bg-darker">
-          <div>
-            <h2 className="font-bold text-text-primary text-lg leading-tight">Resolve Conflict</h2>
-            <p className="text-[10px] text-text-primary/40 font-mono">{currentPath.split(/[/\\]/).pop()}</p>
+        <div className="relative flex-shrink-0 overflow-hidden p-6 border-b border-white/5 bg-gradient-to-r from-bg-dark to-bg-darker">
+          <div className="flex items-center justify-between relative z-10">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-yellow-500 shadow-inner border border-yellow-500/10">
+                <AlertTriangle size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-text-primary tracking-tight">Resolve Conflict</h2>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[11px] text-text-primary/40 font-mono bg-white/5 px-2 py-0.5 rounded border border-white/5">
+                    {currentPath.split(/[/\\]/).pop()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex flex-col items-end mr-4">
+                <span className="text-[10px] text-text-primary/30 uppercase font-bold tracking-widest mb-1">File Type</span>
+                <span className="text-[10px] text-text-primary/60 font-medium uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded border border-white/5">
+                  {fileType}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* CONTENT */}
-        <div className="flex-1 overflow-hidden bg-bg-dark relative">
+        <div className="flex-1 overflow-hidden bg-[#0a0a0a] relative">
           {error ? (
-            <div className="p-8 text-red-400">Error: {error}</div>
+            <div className="p-12 flex flex-col items-center justify-center h-full text-center">
+              <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500 mb-6 border border-red-500/10">
+                <AlertTriangle size={32} />
+              </div>
+              <h3 className="text-xl font-bold text-text-primary mb-2">Failed to load diff</h3>
+              <p className="text-sm text-text-primary/40 max-w-md">{error}</p>
+            </div>
           ) : fileType === 'text' ? (
             <div className="flex h-full">
               {/* Left: Resolution Controls */}
               <div
                 ref={leftScrollRef}
                 onScroll={() => handleScroll('left')}
-                className="flex-1 overflow-y-auto font-mono text-sm border-r border-white/5"
+                className="flex-1 overflow-y-auto font-mono text-sm border-r border-white/5 bg-black/20"
               >
-                <div className="mb-4 flex items-center justify-between sticky top-0 bg-bg-dark/95 backdrop-blur-sm pb-2 border-b border-white/5 z-10 px-4 pt-4">
-                  <div className="text-[10px] font-bold text-text-primary/30 uppercase tracking-wider">
+                <div className="mb-4 flex items-center justify-between sticky top-0 bg-[#0a0a0a]/95 backdrop-blur-md pb-4 border-b border-white/5 z-10 px-6 pt-6">
+                  <div className="text-[10px] font-extrabold text-text-primary/30 uppercase tracking-[0.2em]">
                     Resolution Controls
                   </div>
                   {isJson && blocks.some(b => b.type === 'addition' || b.type === 'removal') && !blocks.some(b => b.type === 'conflict') && (
@@ -266,35 +292,36 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
                       variant="outline"
                       size="sm"
                       onClick={() => setBlocks(blocks.map(b => ({ ...b, choice: b.type === 'addition' ? 'incoming' : 'current' })))}
-                      className="h-6 text-[10px] bg-green-500/10 text-green-400 border-green-500/20 hover:bg-green-500/20"
+                      className="h-8 text-[10px] font-bold bg-green-500/10 text-green-400 border-green-500/20 hover:bg-green-500/20 rounded-lg px-3 transition-all"
                     >
-                      Accept All Changes
+                      ACCEPT ALL CHANGES
                     </Button>
                   )}
                 </div>
 
-                <div className="px-4 pb-4">
+                <div className="px-6 pb-6">
                   {isJson && !blocks.some(b => b.type === 'conflict') && blocks.some(b => b.type === 'addition' || b.type === 'removal') && (
-                    <div className="mb-6 p-3 bg-blue-500/5 border border-blue-500/10 rounded-md text-[11px] text-blue-300/80 flex items-center gap-3">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                    <div className="mb-6 p-4 bg-accent/5 border border-accent/10 rounded-xl text-[11px] text-accent/80 flex items-center gap-4">
+                      <div className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(var(--accent),0.5)]" />
                       <div>
-                        <p className="font-bold text-blue-300">No actual conflicts found.</p>
+                        <p className="font-bold text-accent uppercase tracking-wider mb-0.5">No direct conflicts</p>
                         <p className="opacity-70">These are only additions and removals that don't overlap. You can safely merge them.</p>
                       </div>
                     </div>
                   )}
 
-                  {blocks.map((block) => (
-                    <div key={block.id} className="mb-1">
+                  <div className="space-y-2">
+                    {blocks.map((block) => (
                       <ResolutionBlock
+                        key={block.id}
                         block={block}
                         onChoice={handleChoice}
                         onSubChoice={handleSubChoice}
                         onReorderSub={handleReorderSub}
                         onMoveSub={handleMoveSub}
                       />
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -302,50 +329,65 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
               <div
                 ref={rightScrollRef}
                 onScroll={() => handleScroll('right')}
-                className="flex-1 overflow-y-auto bg-bg-darker/30 font-mono text-sm"
+                className="flex-1 overflow-y-auto bg-black/40 font-mono text-sm"
               >
-                <div className="mb-4 text-[10px] font-bold text-text-primary/30 uppercase tracking-wider sticky top-0 bg-bg-dark/95 backdrop-blur-sm pb-2 border-b border-white/5 z-10 px-4 pt-4">
+                <div className="mb-4 text-[10px] font-extrabold text-text-primary/30 uppercase tracking-[0.2em] sticky top-0 bg-[#0a0a0a]/95 backdrop-blur-md pb-4 border-b border-white/5 z-10 px-6 pt-6">
                   Resulting File Preview
                 </div>
-                <div className="px-4 pb-4">
-                  <pre className="text-text-primary/70 whitespace-pre-wrap text-[12px] leading-relaxed">{previewContent}</pre>
+                <div className="px-6 pb-6">
+                  <pre className="text-text-primary/60 whitespace-pre-wrap text-[12px] leading-relaxed selection:bg-accent/30 selection:text-white">{previewContent}</pre>
                 </div>
               </div>
             </div>
           ) : fileType === 'image' ? (
             <div className="flex h-full">
-              <div className="flex-1 flex flex-col items-center justify-center border-r border-white/5 p-4 bg-bg-darker/20">
-                <h3 className="mb-4 text-text-primary/40 text-[10px] font-bold uppercase tracking-wider">Current File (~{currentSize} bytes)</h3>
-                <div className="relative border border-white/10 bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACpJREFUKFNjMq6995+BAsC49t5/YuWjAlA0IwP//v1jYARxCcO41E+1AAADxR55+2X14AAAAABJRU5ErkJggg==')]">
-                  {currentImgData ? (
-                    <img src={currentImgData} className="max-w-[400px] max-h-[400px] object-contain shadow-2xl" />
-                  ) : (
-                    <div className="p-8 text-text-primary/20 italic text-xs">Image Preview Not Available</div>
-                  )}
+              <div className="flex-1 flex flex-col items-center justify-center border-r border-white/5 p-8 bg-black/20">
+                <div className="mb-6 text-center">
+                  <h3 className="text-text-primary/40 text-[10px] font-extrabold uppercase tracking-[0.2em] mb-1">Current File</h3>
+                  <p className="text-[10px] text-text-primary/20 font-mono">~{currentSize.toLocaleString()} BYTES</p>
+                </div>
+                <div className="relative p-2 rounded-xl bg-white/5 border border-white/5 shadow-2xl">
+                  <div className="rounded-lg overflow-hidden bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACpJREFUKFNjMq6995+BAsC49t5/YuWjAlA0IwP//v1jYARxCcO41E+1AAADxR55+2X14AAAAABJRU5ErkJggg==')]">
+                    {currentImgData ? (
+                      <img src={currentImgData} className="max-w-full max-h-[50vh] object-contain" />
+                    ) : (
+                      <div className="p-12 text-text-primary/20 italic text-xs">Image Preview Not Available</div>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="flex-1 flex flex-col items-center justify-center p-4 bg-bg-darker/40">
-                <h3 className="mb-4 text-text-primary/40 text-[10px] font-bold uppercase tracking-wider">Incoming File (~{importSize} bytes)</h3>
-                <div className="relative border border-white/10 bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACpJREFUKFNjMq6995+BAsC49t5/YuWjAlA0IwP//v1jYARxCcO41E+1AAADxR55+2X14AAAAABJRU5ErkJggg==')]">
-                  {importImgData ? (
-                    <img src={importImgData} className="max-w-[400px] max-h-[400px] object-contain shadow-2xl" />
-                  ) : (
-                    <div className="p-8 text-text-primary/20 italic text-xs">Image Preview Not Available</div>
-                  )}
+              <div className="flex-1 flex flex-col items-center justify-center p-8 bg-black/40">
+                <div className="mb-6 text-center">
+                  <h3 className="text-accent text-[10px] font-extrabold uppercase tracking-[0.2em] mb-1">Incoming File</h3>
+                  <p className="text-[10px] text-accent/40 font-mono">~{importSize.toLocaleString()} BYTES</p>
+                </div>
+                <div className="relative p-2 rounded-xl bg-accent/5 border border-accent/10 shadow-2xl shadow-accent/5">
+                  <div className="rounded-lg overflow-hidden bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACpJREFUKFNjMq6995+BAsC49t5/YuWjAlA0IwP//v1jYARxCcO41E+1AAADxR55+2X14AAAAABJRU5ErkJggg==')]">
+                    {importImgData ? (
+                      <img src={importImgData} className="max-w-full max-h-[50vh] object-contain" />
+                    ) : (
+                      <div className="p-12 text-text-primary/20 italic text-xs">Image Preview Not Available</div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-text-primary/40">
-              <p className="text-lg mb-4 font-bold">Binary / Unknown File Type</p>
-              <div className="grid grid-cols-2 gap-8 text-center">
-                <div className="p-6 bg-white/5 rounded-lg border border-white/5">
-                  <div className="font-bold text-text-primary text-sm mb-1">Current</div>
-                  <div className="text-xs">{currentSize} bytes</div>
+            <div className="flex flex-col items-center justify-center h-full text-text-primary/40 p-12">
+              <div className="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center mb-6 border border-white/5">
+                <FileCode size={40} className="opacity-20" />
+              </div>
+              <p className="text-xl font-bold text-text-primary mb-2">Binary / Unknown File Type</p>
+              <p className="text-sm text-text-primary/30 mb-10">This file type cannot be previewed or merged logically.</p>
+
+              <div className="grid grid-cols-2 gap-6 w-full max-w-md">
+                <div className="p-6 bg-white/5 rounded-2xl border border-white/5 text-center">
+                  <div className="font-extrabold text-[10px] text-text-primary/30 uppercase tracking-widest mb-2">Current</div>
+                  <div className="text-lg font-bold text-text-primary">{currentSize.toLocaleString()} <span className="text-[10px] opacity-40">B</span></div>
                 </div>
-                <div className="p-6 bg-white/5 rounded-lg border border-white/5">
-                  <div className="font-bold text-text-primary text-sm mb-1">Incoming</div>
-                  <div className="text-xs">{importSize} bytes</div>
+                <div className="p-6 bg-accent/5 rounded-2xl border border-accent/10 text-center">
+                  <div className="font-extrabold text-[10px] text-accent/40 uppercase tracking-widest mb-2">Incoming</div>
+                  <div className="text-lg font-bold text-accent">{importSize.toLocaleString()} <span className="text-[10px] opacity-40">B</span></div>
                 </div>
               </div>
             </div>
@@ -353,31 +395,44 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
         </div>
 
         {/* FOOTER */}
-        <div className="h-16 border-t border-white/5 bg-bg-darker flex items-center justify-between px-4">
-          <Button variant="ghost" onClick={onClose} className="text-text-primary/50 hover:text-text-primary">
+        <div className="h-20 border-t border-white/5 bg-bg-darker flex items-center justify-between px-8">
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="text-text-primary/40 hover:text-text-primary hover:bg-white/5 font-bold rounded-xl h-11 px-6 transition-all"
+          >
             Go Back
           </Button>
 
-          <div className="flex items-center gap-4">
-            <div className="text-xs text-text-primary/40 italic">
-              {fileType === 'text' ? 'Review all conflicts above and choose which version to keep.' : 'Choose an action for this file.'}
+          <div className="flex items-center gap-6">
+            <div className="text-right hidden md:block">
+              <p className="text-[10px] text-text-primary/30 uppercase font-bold tracking-widest">Conflict Resolution</p>
+              <p className="text-[11px] text-text-primary/50 italic">
+                {fileType === 'text' ? 'Review blocks and choose versions' : 'Choose which file to keep'}
+              </p>
             </div>
-            <div className="flex gap-2">
-              <button
+
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
                 onClick={() => handleSimpleResolve('skip')}
-                className="h-9 px-4 rounded-md bg-white hover:bg-white/90 text-black font-bold text-sm transition-colors"
+                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold transition-all"
               >
-                Keep Current (Skip)
-              </button>
-              <button
+                Keep Current
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleSimpleResolve('overwrite')}
-                className="h-9 px-4 rounded-md bg-white hover:bg-white/90 text-black font-bold text-sm transition-colors"
+                className="h-11 px-6 rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-text-primary font-bold transition-all"
               >
-                Use New (Overwrite)
-              </button>
+                Use Incoming
+              </Button>
               {fileType === 'text' && (
-                <Button size="sm" onClick={handleSave} className="h-9 px-4 bg-accent hover:bg-accent/80 text-black font-bold flex items-center gap-2">
-                  <Save size={14} /> Save Merge
+                <Button
+                  onClick={handleSave}
+                  className="h-11 px-8 bg-accent hover:bg-accent/90 text-black font-extrabold rounded-xl transition-all active:scale-95 shadow-lg shadow-accent/10 flex items-center gap-2"
+                >
+                  <Save size={18} /> SAVE MERGE
                 </Button>
               )}
             </div>

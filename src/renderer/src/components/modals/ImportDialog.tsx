@@ -427,12 +427,12 @@ export const ImportDialog = () => {
         style={style}
         ref={dragHandle}
         className={cn(
-          "flex items-center py-1 px-3 group select-none transition-colors duration-150",
-          node.isSelected ? "bg-accent/10" : "hover:bg-white/5"
+          "flex items-center py-2 px-4 group select-none transition-all duration-200 rounded-xl mx-2 my-0.5",
+          node.isSelected ? "bg-accent/10 shadow-inner" : "hover:bg-white/5"
         )}
       >
         <div
-          className="mr-1 w-5 h-5 flex items-center justify-center cursor-pointer hover:bg-white/10 rounded transition-colors"
+          className="mr-2 w-6 h-6 flex items-center justify-center cursor-pointer hover:bg-white/10 rounded-lg transition-colors"
           onClick={(e) => {
             e.stopPropagation()
             node.toggle()
@@ -441,40 +441,40 @@ export const ImportDialog = () => {
           {item.isDirectory && (
             <motion.div
               animate={{ rotate: node.isOpen ? 90 : 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
-              <ChevronRight size={14} className="text-text-primary/40" />
+              <ChevronRight size={16} className="text-text-primary/40" />
             </motion.div>
           )}
         </div>
 
         <div className="mr-3 flex-shrink-0">
           {getFileIcon(item.name, item.isDirectory, false, cn(
-            "w-5 h-5 transition-colors",
-            isNew && "text-green-500",
-            isConflict && "text-yellow-500",
+            "w-5 h-5 transition-all duration-300",
+            isNew && "text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.3)]",
+            isConflict && "text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.3)]",
             isIdentical && "text-text-primary/20"
           ))}
         </div>
 
         <div className="flex flex-col flex-1 min-w-0 mr-4">
           <span className={cn(
-            "truncate text-[15px] font-medium transition-colors",
-            isNew && "text-green-400",
-            isConflict && "text-yellow-400",
+            "truncate text-sm font-bold tracking-tight transition-colors",
+            isNew && "text-green-400/90",
+            isConflict && "text-yellow-400/90",
             isIdentical && "text-text-primary/40"
           )}>
             {renderMinecraftText(item.name)}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-2 group-hover:translate-x-0">
           {isConflict && !item.isDirectory && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => handleOpenDiff(item)}
-              className="h-7 px-2 text-[10px] bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 hover:text-yellow-400 border border-yellow-500/20 rounded-md"
+              className="h-8 px-4 text-[10px] font-black bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 hover:text-yellow-400 border border-yellow-500/20 rounded-xl transition-all active:scale-95 shadow-lg shadow-yellow-500/5 uppercase tracking-widest"
             >
               Resolve
             </Button>
@@ -485,23 +485,23 @@ export const ImportDialog = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 px-2 text-[10px] bg-bg-light/50 border-white/5 hover:border-white/20 capitalize min-w-[70px] flex justify-between items-center"
+                className="h-8 px-3 text-[10px] font-black bg-white/5 border-white/5 hover:border-white/20 uppercase tracking-widest min-w-[90px] flex justify-between items-center rounded-xl transition-all active:scale-95"
               >
                 {item.action}
-                <ChevronDown size={10} className="ml-1 opacity-50" />
+                <ChevronDown size={12} className="ml-1 opacity-40" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-bg-darker border-white/10">
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'copy')} className="text-xs">
+            <DropdownMenuContent align="end" className="bg-[#0f0f0f] border-white/5 rounded-xl shadow-2xl p-1 min-w-[120px]">
+              <DropdownMenuItem onClick={() => changeAction(item.path, 'copy')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
                 Copy
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'skip')} className="text-xs">
+              <DropdownMenuItem onClick={() => changeAction(item.path, 'skip')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
                 Skip
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'overwrite')} className="text-xs">
+              <DropdownMenuItem onClick={() => changeAction(item.path, 'overwrite')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
                 Overwrite
               </DropdownMenuItem>
-              <DropdownMenuItem disabled className="text-xs">
+              <DropdownMenuItem disabled className="text-[10px] font-bold uppercase tracking-widest rounded-lg opacity-30 py-2">
                 Merged
               </DropdownMenuItem>
             </DropdownMenuContent>
