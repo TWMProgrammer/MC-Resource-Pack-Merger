@@ -288,7 +288,7 @@ export const ImportDialog = () => {
                         </Badge>
                       </div>
 
-                      <p className="text-[9px] text-text-primary/30 font-medium truncate mb-3 italic">
+                      <p className="text-[9px] text-text-primary/30 font-medium break-all mb-3 italic leading-relaxed">
                         {conflict.path}
                       </p>
 
