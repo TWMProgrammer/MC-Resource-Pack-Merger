@@ -91,7 +91,9 @@ export const useAppStore = create<AppState>()(
       
       setTargetPack: (path, icon) => set((state) => {
         if (state.targetPackUnzippedPath && state.targetPack !== path) {
-          window.api.remove(state.targetPackUnzippedPath).catch(console.error)
+          window.api.remove(state.targetPackUnzippedPath)
+            .then(() => console.log(`Successfully deleted temp folder: ${state.targetPackUnzippedPath}`))
+            .catch(console.error)
         }
         return { 
           targetPack: path, 
@@ -110,7 +112,9 @@ export const useAppStore = create<AppState>()(
       removeFromQueue: (path) => set((state) => {
         const pack = state.sourceQueue.find(p => p.path === path)
         if (pack?.unzippedPath) {
-          window.api.remove(pack.unzippedPath).catch(console.error)
+          window.api.remove(pack.unzippedPath)
+            .then(() => console.log(`Successfully deleted temp folder: ${pack.unzippedPath}`))
+            .catch(console.error)
         }
         return { 
           sourceQueue: state.sourceQueue.filter(p => p.path !== path) 
@@ -119,7 +123,9 @@ export const useAppStore = create<AppState>()(
       clearQueue: () => set((state) => {
         state.sourceQueue.forEach(p => {
           if (p.unzippedPath) {
-            window.api.remove(p.unzippedPath).catch(console.error)
+            window.api.remove(p.unzippedPath)
+              .then(() => console.log(`Successfully deleted temp folder: ${p.unzippedPath}`))
+              .catch(console.error)
           }
         })
         return { sourceQueue: [] }
