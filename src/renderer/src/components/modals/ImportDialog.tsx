@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { useAppStore } from '../../store/useAppStore'
-import { X, AlertTriangle, ChevronRight, ChevronDown, Package, Search, Check, Info, FileCode, Folder, Zap, Layers, Filter } from 'lucide-react'
+import { X, AlertTriangle, ChevronRight, Package, Search, Check, Info, FileCode, Folder, Zap, Layers, Filter } from 'lucide-react'
 import { getFileIcon } from '../../utils/fileIcons'
 import { renderMinecraftText } from '../../utils/minecraftColors'
 import { DiffViewer } from './DiffViewer'
@@ -19,12 +19,6 @@ import { Badge } from '@/components/ui/badge'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { motion, AnimatePresence } from 'framer-motion'
 
 type ImportStatus = 'new' | 'identical' | 'conflict'
@@ -470,7 +464,7 @@ export const ImportDialog = () => {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-2 group-hover:translate-x-0">
+        <div className="flex items-center gap-2 transition-all duration-200">
           {isConflict && !item.isDirectory && (
             <Button
               variant="ghost"
@@ -487,32 +481,46 @@ export const ImportDialog = () => {
             </Button>
           )}
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 px-3 text-[10px] font-black bg-white/5 border-white/5 hover:border-white/20 uppercase tracking-widest min-w-[90px] flex justify-between items-center rounded-xl transition-all active:scale-95"
-              >
-                {item.action}
-                <ChevronDown size={12} className="ml-1 opacity-40" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#0f0f0f] border-white/5 rounded-xl shadow-2xl p-1 min-w-[120px]">
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'copy')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
-                Copy
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'skip')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
-                Skip
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => changeAction(item.path, 'overwrite')} className="text-[10px] font-bold uppercase tracking-widest rounded-lg focus:bg-white/5 cursor-pointer py-2">
-                Overwrite
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled className="text-[10px] font-bold uppercase tracking-widest rounded-lg opacity-30 py-2">
+          <div className="flex items-center bg-white/5 rounded-xl p-1 gap-1 border border-white/5">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => changeAction(item.path, 'skip')}
+              className={cn(
+                "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
+                item.action === 'skip' ? "bg-white/10 text-white shadow-sm" : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              )}
+            >
+              Skip
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => changeAction(item.path, 'copy')}
+              className={cn(
+                "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
+                item.action === 'copy' ? "bg-green-500/20 text-green-400 shadow-sm" : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              )}
+            >
+              Copy
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => changeAction(item.path, 'overwrite')}
+              className={cn(
+                "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
+                item.action === 'overwrite' ? "bg-yellow-500/20 text-yellow-400 shadow-sm" : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              )}
+            >
+              Overwrite
+            </Button>
+            {item.action === 'merged' && (
+              <div className="h-7 px-3 flex items-center text-[9px] font-black uppercase tracking-widest rounded-lg bg-blue-500/20 text-blue-400 shadow-sm">
                 Merged
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     )
