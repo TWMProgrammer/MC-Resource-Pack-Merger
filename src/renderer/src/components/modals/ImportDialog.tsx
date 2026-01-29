@@ -39,6 +39,7 @@ interface ImportItem {
   children?: ImportItem[]
   hasChanges?: boolean
   hasConflict?: boolean
+  resolved?: boolean
 }
 
 const isDeepEqual = (obj1: any, obj2: any): boolean => {
@@ -198,7 +199,7 @@ export const ImportDialog = () => {
     const conflictList: ImportItem[] = []
     const collectConflicts = (nodes: ImportItem[]) => {
       nodes.forEach(node => {
-        if (node.status === 'conflict' && !node.isDirectory && node.action !== 'merged') {
+        if (node.status === 'conflict' && !node.isDirectory && !node.resolved && node.action !== 'merged') {
           conflictList.push(node)
         }
         if (node.children) collectConflicts(node.children)
@@ -368,7 +369,7 @@ export const ImportDialog = () => {
     const updateTree = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
         if (node.path === diffTarget.item.path) {
-          return { ...node, action }
+          return { ...node, action, resolved: true }
         }
         if (node.children) {
           return { ...node, children: updateTree(node.children) }
@@ -386,7 +387,7 @@ export const ImportDialog = () => {
     const updateTree = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
         if (node.path === itemPath) {
-          return { ...node, action }
+          return { ...node, action, resolved: node.status === 'conflict' ? true : node.resolved }
         }
         if (node.children) {
           return { ...node, children: updateTree(node.children) }
@@ -475,9 +476,14 @@ export const ImportDialog = () => {
               variant="ghost"
               size="sm"
               onClick={() => handleOpenDiff(item)}
-              className="h-8 px-4 text-[10px] font-black bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 hover:text-yellow-400 border border-yellow-500/20 rounded-xl transition-all active:scale-95 shadow-lg shadow-yellow-500/5 uppercase tracking-widest"
+              className={cn(
+                "h-8 px-4 text-[10px] font-black rounded-xl transition-all active:scale-95 shadow-lg uppercase tracking-widest border",
+                item.resolved
+                  ? "bg-green-500/10 text-green-500 hover:bg-green-500/20 hover:text-green-400 border-green-500/20 shadow-green-500/5"
+                  : "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 hover:text-yellow-400 border-yellow-500/20 shadow-yellow-500/5"
+              )}
             >
-              Resolve
+              {item.resolved ? 'Resolved' : 'Resolve'}
             </Button>
           )}
 
