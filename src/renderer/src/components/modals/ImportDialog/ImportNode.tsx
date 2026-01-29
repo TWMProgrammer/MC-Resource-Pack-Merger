@@ -84,10 +84,14 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           </Button>
         )}
 
-        <div className="flex items-center bg-white/5 rounded-lg p-1 gap-1 border border-white/5">
+        <div className={cn(
+          "flex items-center bg-white/5 rounded-lg p-1 gap-1 border border-white/5 transition-opacity duration-200",
+          item.resolved && "opacity-50 pointer-events-none"
+        )}>
           <Button
             variant="ghost"
             size="sm"
+            disabled={item.resolved}
             onClick={() => onChangeAction(item.path, 'skip')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
@@ -99,6 +103,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           <Button
             variant="ghost"
             size="sm"
+            disabled={item.resolved}
             onClick={() => onChangeAction(item.path, 'copy')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",
@@ -110,6 +115,7 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
           <Button
             variant="ghost"
             size="sm"
+            disabled={item.resolved}
             onClick={() => onChangeAction(item.path, 'overwrite')}
             className={cn(
               "h-7 px-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all active:scale-95",

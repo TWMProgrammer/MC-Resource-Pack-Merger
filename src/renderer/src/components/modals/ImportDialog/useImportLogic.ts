@@ -106,9 +106,14 @@ export const useImportLogic = () => {
       let hasConflict = false
 
       if (entry.isDirectory) {
-        hasChanges = status === 'new' || (children?.some(c => c.hasChanges) ?? false)
-        hasConflict = children?.some(c => c.status === 'conflict' || c.hasConflict) ?? false
-        if (status === 'conflict' && !hasChanges) {
+        hasConflict = children?.some(c => c.status === 'conflict') ?? false
+        hasChanges = status === 'new' || (children?.some(c => c.status === 'new' || c.hasChanges) ?? false)
+
+        if (hasConflict) {
+          status = 'conflict'
+        } else if (hasChanges) {
+          status = 'new'
+        } else {
           status = 'identical'
         }
       } else {
@@ -291,6 +296,41 @@ export const useImportLogic = () => {
     }
   }
 
+  const refreshTreeStatus = useCallback((nodes: ImportItem[]): ImportItem[] => {
+    return nodes.map(node => {
+      if (!node.isDirectory || !node.children) return node
+
+      const updatedChildren = refreshTreeStatus(node.children)
+
+      // A folder is "conflict" (yellow) if ANY child is an unresolved conflict
+      const hasUnresolvedConflict = updatedChildren.some(c =>
+        (c.status === 'conflict' && !c.resolved)
+      )
+
+      // A folder is "new" (green) if it has changes and no unresolved conflicts
+      const hasChanges = node.status === 'new' || updatedChildren.some(c =>
+        c.status === 'new' || c.hasChanges
+      )
+
+      let newStatus: ImportStatus = node.status
+      if (hasUnresolvedConflict) {
+        newStatus = 'conflict'
+      } else if (hasChanges) {
+        newStatus = 'new'
+      } else {
+        newStatus = 'identical'
+      }
+
+      return {
+        ...node,
+        children: updatedChildren,
+        status: newStatus,
+        hasConflict: hasUnresolvedConflict,
+        hasChanges: hasChanges
+      }
+    })
+  }, [])
+
   const handleDiffResolve = (itemPath: string, action: 'overwrite' | 'skip' | 'merged') => {
     const updateTree = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
@@ -303,7 +343,8 @@ export const useImportLogic = () => {
         return node
       })
     }
-    const newItems = updateTree(items)
+    const updated = updateTree(items)
+    const newItems = refreshTreeStatus(updated)
     setItems(newItems)
     updateStats(newItems)
   }
@@ -312,7 +353,8 @@ export const useImportLogic = () => {
     const updateTree = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
         if (node.path === itemPath) {
-          return { ...node, action, resolved: node.status === 'conflict' ? true : node.resolved }
+          const resolved = node.status === 'conflict' ? true : node.resolved
+          return { ...node, action, resolved }
         }
         if (node.children) {
           return { ...node, children: updateTree(node.children) }
@@ -320,7 +362,8 @@ export const useImportLogic = () => {
         return node
       })
     }
-    const newItems = updateTree(items)
+    const updated = updateTree(items)
+    const newItems = refreshTreeStatus(updated)
     setItems(newItems)
     updateStats(newItems)
   }
@@ -338,7 +381,8 @@ export const useImportLogic = () => {
         return node
       })
     }
-    const newItems = updateTree(items)
+    const updated = updateTree(items)
+    const newItems = refreshTreeStatus(updated)
     setItems(newItems)
     updateStats(newItems)
   }

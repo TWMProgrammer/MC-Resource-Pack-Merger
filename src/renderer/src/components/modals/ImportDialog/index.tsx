@@ -105,7 +105,7 @@ export const ImportDialog = () => {
                   Importing Pack
                   <Badge variant="outline" className="ml-2 border-accent/30 text-accent bg-accent/5">Analysis</Badge>
                 </DialogTitle>
-                <p className="text-sm text-text-primary/40 font-medium truncate max-w-md">
+                <p className="text-xs text-text-primary/30 font-medium break-all mt-1 leading-relaxed opacity-80">
                   {importSource}
                 </p>
               </div>
