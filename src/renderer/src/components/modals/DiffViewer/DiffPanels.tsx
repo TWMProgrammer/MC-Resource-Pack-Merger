@@ -1,8 +1,9 @@
 import { AlertTriangle, FileCode } from 'lucide-react'
 import { Button } from '../../ui/button'
-import { ResolutionBlock } from './ResolutionBlock'
 import { MergeBlock, FileType, SubConflict } from './types'
 import { RefObject } from 'react'
+import { JsonResolution } from './resolution/JsonResolution'
+import { TextResolution } from './resolution/TextResolution'
 
 interface DiffPanelsProps {
   error: string | null
@@ -93,14 +94,22 @@ export const DiffPanels = ({
 
             <div className="space-y-2">
               {blocks.map((block) => (
-                <ResolutionBlock
-                  key={block.id}
-                  block={block}
-                  onChoice={handleChoice}
-                  onSubChoice={handleSubChoice}
-                  onReorderSub={handleReorderSub}
-                  onMoveSub={handleMoveSub}
-                />
+                block.isJsonBlock ? (
+                  <JsonResolution
+                    key={block.id}
+                    block={block}
+                    onChoice={handleChoice}
+                    onSubChoice={handleSubChoice}
+                    onReorderSub={handleReorderSub}
+                    onMoveSub={handleMoveSub}
+                  />
+                ) : (
+                  <TextResolution
+                    key={block.id}
+                    block={block}
+                    onChoice={handleChoice}
+                  />
+                )
               ))}
             </div>
           </div>

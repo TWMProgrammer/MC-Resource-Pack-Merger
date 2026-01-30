@@ -7,14 +7,6 @@ export interface FileNode {
   preferredViewMode?: 'code' | 'preview'
 }
 
-export interface Keybinds {
-  [key: string]: string
-}
-
-export interface Settings {
-  keybinds: Keybinds
-}
-
 export interface SourcePack {
   path: string
   status: 'pending' | 'unzipping' | 'analyzing' | 'merging' | 'completed' | 'error'
@@ -30,11 +22,10 @@ export interface AppState {
   targetPackUnzippedPath: string | null
   targetPackUnzipProgress: { current: number, total: number, file: string } | null
   sourceQueue: SourcePack[]
-  activeModal: 'import' | 'settings' | null
+  activeModal: 'import' | null
   importSource: string | null
   zipProgress: { current: number, total: number, file: string } | null
   error: string | null
-  settings: Settings
   isLoading: boolean
 
   setTargetPack: (path: string | null, icon?: string | null) => void
@@ -47,10 +38,8 @@ export interface AppState {
   updateSourceIcon: (path: string, icon: string | null) => void
   setUnzipProgress: (path: string, progress: { current: number, total: number, file: string } | null) => void
   setUnzippedPath: (path: string, unzippedPath: string | null) => void
-  setActiveModal: (modal: 'import' | 'settings' | null, source?: string) => void
+  setActiveModal: (modal: 'import' | null, source?: string) => void
   setZipProgress: (progress: { current: number, total: number, file: string } | null) => void
   setError: (error: string | null) => void
   setLoading: (loading: boolean) => void
-  updateSettings: (settings: Partial<Settings>) => void
-  resetKeybinds: () => void
 }

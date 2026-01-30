@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { AppState } from './types'
-import { DEFAULT_KEYBINDS } from './constants'
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -15,9 +14,6 @@ export const useAppStore = create<AppState>()(
       importSource: null,
       zipProgress: null,
       error: null,
-      settings: {
-        keybinds: DEFAULT_KEYBINDS
-      },
       isLoading: false,
       
       setTargetPack: (path, icon) => set((state) => {
@@ -85,18 +81,11 @@ export const useAppStore = create<AppState>()(
       setZipProgress: (progress) => set({ zipProgress: progress }),
       setError: (error) => set({ error }),
       setLoading: (loading) => set({ isLoading: loading }),
-
-      updateSettings: (newSettings) => set((state) => ({
-        settings: { ...state.settings, ...newSettings }
-      })),
-      resetKeybinds: () => set((state) => ({
-        settings: { ...state.settings, keybinds: DEFAULT_KEYBINDS }
-      })),
     }),
     {
       name: 'rpm-merger-storage',
       partialize: (state) => ({ 
-        settings: state.settings,
+        // Add any state that should persist here
       }),
     }
   )
