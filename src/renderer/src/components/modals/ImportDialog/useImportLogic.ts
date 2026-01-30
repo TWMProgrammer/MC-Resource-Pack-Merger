@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAppStore } from '../../../store/useAppStore'
 import { ImportItem, ImportStatus, Action } from './types'
 import { isDeepEqual } from './utils'
@@ -18,8 +18,27 @@ export const useImportLogic = () => {
   const [newCount, setNewCount] = useState(0)
   const [analyzing, setAnalyzing] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [zipProgress, setZipProgress] = useState<{ current: number, total: number, file: string } | null>(null)
+  const [localZipProgress, setLocalZipProgress] = useState<{ current: number, total: number, file: string } | null>(null)
   const [scanProgress, setScanProgress] = useState<{ current: number, total: number, file: string } | null>(null)
+
+  // Derive the actual zip progress, preferring local but falling back to store for background tasks
+  const zipProgress = useMemo(() => {
+    if (localZipProgress) return localZipProgress
+    
+    if (importSource) {
+      const source = sourceQueue.find(s => s.path === importSource)
+      if (source?.status === 'unzipping' && source.unzipProgress) {
+        return source.unzipProgress
+      }
+    }
+
+    if (targetPackUnzipProgress) {
+      return targetPackUnzipProgress
+    }
+
+    return null
+  }, [localZipProgress, importSource, sourceQueue, targetPackUnzipProgress])
+
   const [importRoot, setImportRoot] = useState<string | null>(null)
   const [defaultResolution, setDefaultResolution] = useState<'skip' | 'overwrite'>('skip')
   const [tempRoot, setTempRoot] = useState<string | null>(null)
@@ -158,7 +177,7 @@ export const useImportLogic = () => {
       setConflicts([])
       setNewCount(0)
       setError(null)
-      setZipProgress(null)
+      setLocalZipProgress(null)
       setScanProgress(null)
       setTempRoot(null)
       setTargetTempRoot(null)
@@ -168,109 +187,57 @@ export const useImportLogic = () => {
 
       try {
         if (sourcePath.toLowerCase().endsWith('.zip')) {
-          const source = sourceQueue.find(s => s.path === sourcePath)
+          const state = useAppStore.getState()
+          const source = state.sourceQueue.find(s => s.path === sourcePath)
           
           if (source?.unzippedPath) {
             console.log(`[import] source already unzipped at: ${source.unzippedPath}`)
             sourcePath = source.unzippedPath
-            // DO NOT setTempRoot(sourcePath) because we don't want to delete it on close
           } else {
-            // Check if it's currently unzipping in background
-            if (source?.status === 'unzipping') {
-              console.log(`[import] source is unzipping in background, waiting...`)
-              // Sync zip progress with the one from store
-              cleanupProgress = window.api.onZipProgress((progress) => {
-                if (progress.path === sourcePath) {
-                  setZipProgress(progress)
-                }
-              })
-              
-              // We need to wait for it to finish. 
-              // We can poll the store or just wait for the status to change.
-              // For simplicity, let's just wait until source.unzippedPath is available
-              while (true) {
-                const currentSource = useAppStore.getState().sourceQueue.find(s => s.path === sourcePath)
-                if (currentSource?.unzippedPath) {
-                  sourcePath = currentSource.unzippedPath
-                  // DO NOT setTempRoot(sourcePath)
-                  break
-                }
-                if (currentSource?.status === 'error') {
-                  throw new Error(currentSource.error || 'Failed to unzip source pack')
-                }
-                await new Promise(resolve => setTimeout(resolve, 500))
+            // Fallback for cases where it's not unzipped and not unzipping
+            // This shouldn't happen with the new UI flow, but good to have
+            cleanupProgress = window.api.onZipProgress((progress) => {
+              if (progress.path === sourcePath) {
+                setLocalZipProgress(progress)
               }
-            } else {
-              // Not unzipping and no unzipped path, start unzipping now (fallback)
-              cleanupProgress = window.api.onZipProgress((progress) => {
-                if (progress.path === sourcePath) {
-                  setZipProgress(progress)
-                }
-              })
+            })
 
-              const tempDir = await window.api.getTempDir()
-              const extractPath = `${tempDir}/rpm_import_src_${Date.now()}`
-              const result = await window.api.extractZip(sourcePath, extractPath)
+            const tempDir = await window.api.getTempDir()
+            const extractPath = `${tempDir}/rpm_import_src_${Date.now()}`
+            const result = await window.api.extractZip(sourcePath, extractPath)
 
-              if (!result.success) {
-                throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
-              }
-              console.log(`[import] source zip extracted: ${sourcePath}`)
-              sourcePath = extractPath
-              setTempRoot(extractPath)
+            if (!result.success) {
+              throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
             }
+            console.log(`[import] source zip extracted: ${sourcePath}`)
+            sourcePath = extractPath
+            setTempRoot(extractPath)
           }
           
           if (cleanupProgress) cleanupProgress()
-          setZipProgress(null)
+          setLocalZipProgress(null)
         }
 
         if (targetPath.toLowerCase().endsWith('.zip')) {
-          if (targetPackUnzippedPath) {
-            console.log(`[import] target already unzipped at: ${targetPackUnzippedPath}`)
-            targetPath = targetPackUnzippedPath
-            // DO NOT setTargetTempRoot(targetPath)
+          const state = useAppStore.getState()
+          if (state.targetPackUnzippedPath) {
+            console.log(`[import] target already unzipped at: ${state.targetPackUnzippedPath}`)
+            targetPath = state.targetPackUnzippedPath
           } else {
-            // Check if it's currently unzipping in background
-            if (targetPackUnzipProgress || !targetPackUnzippedPath) {
-               console.log(`[import] target is unzipping in background, waiting...`)
-               // Sync zip progress
-               const cleanupTargetProgress = window.api.onZipProgress((progress) => {
-                 if (progress.path === targetPack) {
-                   setZipProgress(progress)
-                 }
-               })
+            // Fallback for target pack
+            const tempDir = await window.api.getTempDir()
+            const extractPath = `${tempDir}/rpm_import_target_${Date.now()}`
 
-               while (true) {
-                 const currentState = useAppStore.getState()
-                 if (currentState.targetPackUnzippedPath) {
-                   targetPath = currentState.targetPackUnzippedPath
-                   // DO NOT setTargetTempRoot(targetPath)
-                   break
-                 }
-                 // If target pack changed while waiting, we should probably abort or handle it
-                 if (currentState.targetPack !== targetPack) {
-                   throw new Error('Target pack changed during extraction')
-                 }
-                 await new Promise(resolve => setTimeout(resolve, 500))
-               }
-               cleanupTargetProgress()
-            } else {
-              // Fallback
-              const tempDir = await window.api.getTempDir()
-              const extractPath = `${tempDir}/rpm_import_target_${Date.now()}`
+            setLocalZipProgress({ current: 0, total: 0, file: 'Extracting target ZIP...' })
+            const result = await window.api.extractZip(targetPath, extractPath)
+            setLocalZipProgress(null)
 
-              setZipProgress({ current: 0, total: 0, file: 'Extracting target ZIP...' })
-              const result = await window.api.extractZip(targetPath, extractPath)
-              setZipProgress(null)
-
-              if (!result.success) {
-                throw new Error(`Failed to extract Target ZIP: ${result.errors.join(', ')}`)
-              }
-              console.log(`[import] target zip extracted: ${targetPath}`)
-              targetPath = extractPath
-              setTargetTempRoot(extractPath)
+            if (!result.success) {
+              throw new Error(`Failed to extract Target ZIP: ${result.errors.join(', ')}`)
             }
+            console.log(`[import] target zip extracted: ${targetPath}`)
+            targetPath = extractPath
+            setTargetTempRoot(extractPath)
           }
         }
         setActualTarget(targetPath)
@@ -363,9 +330,9 @@ export const useImportLogic = () => {
       }
 
       if (targetTempRoot) {
-        setZipProgress({ current: 0, total: 0, file: 'Updating target ZIP...' })
+        setLocalZipProgress({ current: 0, total: 0, file: 'Updating target ZIP...' })
         await window.api.createZip(targetTempRoot, targetPack)
-        setZipProgress(null)
+        setLocalZipProgress(null)
       }
 
       updateSourceStatus(importSource, 'completed')
@@ -397,122 +364,101 @@ export const useImportLogic = () => {
       // Cascade action UP: if all children have the same action, folder gets that action
       const firstAction = updatedChildren[0]?.action
       const allSameAction = updatedChildren.every(c => c.action === firstAction)
-      let newAction = node.action
-      if (allSameAction && firstAction) {
-        newAction = firstAction
-      }
-
-      let newStatus: ImportStatus = node.status
-      if (hasUnresolvedConflict) {
-        newStatus = 'conflict'
-      } else if (hasChanges) {
-        // If all children are resolved, the status should follow the action
-        if (newAction === 'overwrite') {
-          newStatus = 'conflict'
-        } else if (newAction === 'copy') {
-          newStatus = 'new'
-        } else if (newAction === 'skip') {
-          newStatus = 'identical'
-        } else {
-          newStatus = 'new'
-        }
-      } else {
-        newStatus = 'identical'
-      }
+      const action = allSameAction ? firstAction : (hasUnresolvedConflict ? 'skip' : 'copy')
 
       return {
         ...node,
+        status: hasUnresolvedConflict ? 'conflict' : (hasChanges ? 'new' : 'identical'),
+        action,
         children: updatedChildren,
-        status: newStatus,
-        action: newAction,
-        hasConflict: hasUnresolvedConflict,
-        hasChanges: hasChanges,
-        resolved: !hasUnresolvedConflict && node.status === 'conflict' ? true : node.resolved
+        hasChanges,
+        hasConflict: hasUnresolvedConflict
       }
     })
   }, [])
 
-  const handleDiffResolve = (itemPath: string, action: 'overwrite' | 'skip' | 'merged') => {
-    const updateTree = (nodes: ImportItem[]): ImportItem[] => {
+  const changeAction = useCallback((id: string, action: Action) => {
+    const update = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
-        if (node.path === itemPath) {
+        if (node.id === id) {
+          const updateChildren = (children?: ImportItem[]): ImportItem[] | undefined => {
+            return children?.map(c => ({
+              ...c,
+              action,
+              children: updateChildren(c.children)
+            }))
+          }
+          return {
+            ...node,
+            action,
+            resolved: action !== 'skip',
+            children: updateChildren(node.children)
+          }
+        }
+        if (node.children) {
+          return { ...node, children: update(node.children) }
+        }
+        return node
+      })
+    }
+
+    setItems(prev => {
+      const updated = update(prev)
+      const refreshed = refreshTreeStatus(updated)
+      updateStats(refreshed)
+      return refreshed
+    })
+  }, [refreshTreeStatus, updateStats])
+
+  const handleDiffResolve = useCallback((id: string, action: 'overwrite' | 'skip' | 'merged') => {
+    const update = (nodes: ImportItem[]): ImportItem[] => {
+      return nodes.map(node => {
+        if (node.id === id) {
           return { ...node, action, resolved: true }
         }
         if (node.children) {
-          return { ...node, children: updateTree(node.children) }
+          return { ...node, children: update(node.children) }
         }
         return node
       })
     }
-    const updated = updateTree(items)
-    const newItems = refreshTreeStatus(updated)
-    setItems(newItems)
-    updateStats(newItems)
-  }
 
-  const changeAction = (itemPath: string, action: Action) => {
-    const updateTree = (nodes: ImportItem[]): ImportItem[] => {
-      return nodes.map(node => {
-        if (node.path === itemPath) {
-          const resolved = node.status === 'conflict' ? true : node.resolved
-          
-          // Cascade DOWN: update all children to the same action
-          const updatedNode = { ...node, action, resolved }
-          if (updatedNode.children) {
-            const cascadeDown = (children: ImportItem[]): ImportItem[] => {
-              return children.map(child => ({
-                ...child,
-                action,
-                resolved: child.status === 'conflict' ? true : child.resolved,
-                children: child.children ? cascadeDown(child.children) : undefined
-              }))
-            }
-            updatedNode.children = cascadeDown(updatedNode.children)
-          }
-          return updatedNode
-        }
-        if (node.children) {
-          return { ...node, children: updateTree(node.children) }
-        }
-        return node
-      })
-    }
-    const updated = updateTree(items)
-    const newItems = refreshTreeStatus(updated)
-    setItems(newItems)
-    updateStats(newItems)
-  }
+    setItems(prev => {
+      const updated = update(prev)
+      const refreshed = refreshTreeStatus(updated)
+      updateStats(refreshed)
+      return refreshed
+    })
+  }, [refreshTreeStatus, updateStats])
 
-  const updateDefaultResolution = (res: 'skip' | 'overwrite') => {
+  const updateDefaultResolution = useCallback((res: 'skip' | 'overwrite') => {
     setDefaultResolution(res)
-    const updateTree = (nodes: ImportItem[]): ImportItem[] => {
+    const update = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
-        if (node.status === 'conflict') {
-          return { ...node, action: res, resolved: true }
+        let action = node.action
+        if (node.status === 'conflict' && !node.resolved) {
+          action = res
         }
-        if (node.children) {
-          return { ...node, children: updateTree(node.children) }
+        return {
+          ...node,
+          action,
+          children: node.children ? update(node.children) : undefined
         }
-        return node
       })
     }
-    const updated = updateTree(items)
-    const newItems = refreshTreeStatus(updated)
-    setItems(newItems)
-    updateStats(newItems)
-  }
+    setItems(prev => {
+      const updated = update(prev)
+      const refreshed = refreshTreeStatus(updated)
+      updateStats(refreshed)
+      return refreshed
+    })
+  }, [refreshTreeStatus, updateStats])
 
-  const handleClose = async () => {
-    if (importSource) {
-      const source = useAppStore.getState().sourceQueue.find(s => s.path === importSource)
-      if (source && source.status === 'analyzing') {
-        useAppStore.getState().updateSourceStatus(importSource, 'pending')
-      }
-    }
-    if (tempRoot) await window.api.remove(tempRoot)
-    if (targetTempRoot) await window.api.remove(targetTempRoot)
+  const handleClose = useCallback(() => {
+    if (tempRoot) window.api.remove(tempRoot).catch(console.error)
+    if (targetTempRoot) window.api.remove(targetTempRoot).catch(console.error)
     setActiveModal(null)
-  }
+  }, [tempRoot, targetTempRoot, setActiveModal])
 
   return {
     items,

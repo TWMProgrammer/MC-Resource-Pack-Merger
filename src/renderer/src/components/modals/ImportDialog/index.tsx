@@ -139,7 +139,7 @@ export const ImportDialog = () => {
                 </div>
 
                 <div className="text-center space-y-4 max-w-sm">
-                  <h3 className="text-xl font-black tracking-tight text-white">Analyzing Pack Structure</h3>
+                  <h3 className="text-xl font-black tracking-tight text-white">Processing Pack</h3>
                   <p className="text-sm text-text-primary/40 font-medium">
                     {zipProgress ? `Extracting: ${zipProgress.file}` :
                       scanProgress ? `Scanning: ${scanProgress.file}` :
