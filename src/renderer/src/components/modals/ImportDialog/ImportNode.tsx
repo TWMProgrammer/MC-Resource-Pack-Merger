@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { NodeApi } from 'react-arborist'
 import { motion } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
@@ -19,7 +20,7 @@ interface ImportNodeProps {
   onHoverImage: (path: string | null, x: number, y: number) => void
 }
 
-export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction, importRoot, actualTarget, onHoverImage }: ImportNodeProps) => {
+export const ImportNode = memo(({ node, style, dragHandle, onOpenDiff, onChangeAction, importRoot, actualTarget, onHoverImage }: ImportNodeProps) => {
   const item = node.data
   const isConflict = item.status === 'conflict'
   const isNew = item.status === 'new'
@@ -150,4 +151,4 @@ export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction
       </div>
     </div>
   )
-}
+})

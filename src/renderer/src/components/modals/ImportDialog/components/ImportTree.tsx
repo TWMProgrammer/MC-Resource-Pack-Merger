@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react'
 import { Tree } from 'react-arborist'
 import { ImportNode } from '../ImportNode'
 import { ImportItem, Action } from '../types'
@@ -13,7 +14,7 @@ interface ImportTreeProps {
   onHoverImage: (path: string | null, x: number, y: number) => void
 }
 
-export const ImportTree = ({
+export const ImportTree = memo(({
   items,
   treeHeight,
   initialOpenState,
@@ -23,6 +24,19 @@ export const ImportTree = ({
   changeAction,
   onHoverImage
 }: ImportTreeProps) => {
+  const NodeRenderer = useMemo(() => {
+    return (props: any) => (
+      <ImportNode
+        {...props}
+        onOpenDiff={onOpenDiff}
+        onChangeAction={changeAction}
+        importRoot={importRoot}
+        actualTarget={actualTarget}
+        onHoverImage={onHoverImage}
+      />
+    )
+  }, [onOpenDiff, changeAction, importRoot, actualTarget, onHoverImage])
+
   return (
     <div className="flex-1 overflow-hidden bg-[#080808]">
       <Tree
@@ -34,17 +48,8 @@ export const ImportTree = ({
         rowHeight={48}
         initialOpenState={initialOpenState}
       >
-        {(props) => (
-          <ImportNode
-            {...props}
-            onOpenDiff={onOpenDiff}
-            onChangeAction={changeAction}
-            importRoot={importRoot}
-            actualTarget={actualTarget}
-            onHoverImage={onHoverImage}
-          />
-        )}
+        {NodeRenderer}
       </Tree>
     </div>
   )
-}
+})

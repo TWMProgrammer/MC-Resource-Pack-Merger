@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { AlertTriangle, Check, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -16,7 +17,7 @@ interface ImportSidebarProps {
   handleImport: () => void
 }
 
-export const ImportSidebar = ({
+export const ImportSidebar = memo(({
   conflicts,
   analyzing,
   items,
@@ -121,4 +122,4 @@ export const ImportSidebar = ({
       </div>
     </div>
   )
-}
+})

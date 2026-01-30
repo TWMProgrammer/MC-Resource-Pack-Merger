@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useAppStore } from '../../../store/useAppStore'
 import { DiffViewer } from '../DiffViewer'
 import { Dialog, DialogContent } from "@/components/ui/dialog"
@@ -41,6 +41,19 @@ export const ImportDialog = () => {
     handleClose
   } = useImportLogic()
 
+  const onHoverImage = useCallback((path: string | null, x: number, y: number) => {
+    setHoveredImage(path ? { path, x, y } : null)
+  }, [])
+
+  const handleOpenDiff = useCallback((item: ImportItem) => {
+    if (!importRoot || !actualTarget) return
+    setDiffTarget({
+      current: `${actualTarget}/${item.path}`,
+      import: `${importRoot}/${item.path}`,
+      item
+    })
+  }, [importRoot, actualTarget])
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!treeContainerRef.current) return
@@ -57,15 +70,6 @@ export const ImportDialog = () => {
     return () => clearTimeout(timer)
   }, [analyzing])
 
-  const handleOpenDiff = (item: ImportItem) => {
-    if (!importRoot || !actualTarget) return
-    setDiffTarget({
-      current: `${actualTarget}/${item.path}`,
-      import: `${importRoot}/${item.path}`,
-      item
-    })
-  }
-
   const onDiffResolve = (action: 'overwrite' | 'skip' | 'merged') => {
     if (!diffTarget) return
     handleDiffResolve(diffTarget.item.path, action)
@@ -76,7 +80,7 @@ export const ImportDialog = () => {
 
   return (
     <Dialog open={activeModal === 'import'} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent hideClose className="max-w-[96vw] w-[96vw] h-[94vh] flex flex-col p-0 gap-0 bg-[#0a0a0a] border-white/5 overflow-hidden shadow-2xl">
+      <DialogContent hideClose className="max-w-[96vw] w-[96vw] h-[94vh] flex flex-col p-0_gap-0 bg-[#0a0a0a] border-white/5 overflow-hidden shadow-2xl">
         <ImportHeader
           currentSource={currentSource}
           importSource={importSource}
@@ -111,7 +115,7 @@ export const ImportDialog = () => {
                     actualTarget={actualTarget}
                     onOpenDiff={handleOpenDiff}
                     changeAction={changeAction}
-                    onHoverImage={(path, x, y) => setHoveredImage(path ? { path, x, y } : null)}
+                    onHoverImage={onHoverImage}
                   />
                 </div>
               </div>
