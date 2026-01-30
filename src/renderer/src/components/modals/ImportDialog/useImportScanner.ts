@@ -1,0 +1,108 @@
+import { useCallback } from 'react'
+import { ImportItem, ImportStatus } from './types'
+import { isDeepEqual } from './utils'
+
+export const useImportScanner = (setScanProgress: (p: any) => void) => {
+  const scanDirectory = useCallback(async (
+    sourceRoot: string,
+    targetRoot: string,
+    relPath: string,
+    res: 'skip' | 'overwrite',
+    progress?: { current: number; total: number }
+  ): Promise<ImportItem[]> => {
+    const currentPath = relPath ? `${sourceRoot}/${relPath}` : sourceRoot
+    let entries: { name: string; isDirectory: boolean; path: string }[] = []
+
+    try {
+      entries = await window.api.readDir(currentPath)
+    } catch (err) {
+      return []
+    }
+
+    const items: ImportItem[] = []
+
+    for (const entry of entries) {
+      const entryRelPath = relPath ? `${relPath}/${entry.name}` : entry.name
+      const targetPath = `${targetRoot}/${entryRelPath}`
+
+      if (!entry.isDirectory && progress) {
+        progress.current++
+        setScanProgress({
+          current: progress.current,
+          total: progress.total,
+          file: entryRelPath
+        })
+      }
+
+      let status: ImportStatus = 'new'
+      const exists = await window.api.exists(targetPath)
+      let identical = false
+
+      if (exists) {
+        try {
+          if (!entry.isDirectory) {
+            const sourceFilePath = `${sourceRoot}/${entryRelPath}`
+            const targetContent = await window.api.readFile(targetPath, 'binary')
+            const sourceContent = await window.api.readFile(sourceFilePath, 'binary')
+
+            if (targetContent === sourceContent) {
+              identical = true
+            } else if (entry.name.endsWith('.json') || entry.name.endsWith('.mcmeta')) {
+              try {
+                const targetText = await window.api.readFile(targetPath, 'text')
+                const sourceText = await window.api.readFile(sourceFilePath, 'text')
+                const targetJson = JSON.parse(targetText)
+                const sourceJson = JSON.parse(sourceText)
+                if (isDeepEqual(targetJson, sourceJson)) {
+                  identical = true
+                }
+              } catch (e) { }
+            }
+          }
+        } catch (e) { }
+        status = identical ? 'identical' : 'conflict'
+      }
+
+      const children = entry.isDirectory
+        ? await scanDirectory(sourceRoot, targetRoot, entryRelPath, res, progress)
+        : undefined
+
+      let hasChanges = false
+      let hasConflict = false
+
+      if (entry.isDirectory) {
+        hasConflict = children?.some(c => c.status === 'conflict') ?? false
+        hasChanges = status === 'new' || (children?.some(c => c.status === 'new' || c.hasChanges) ?? false)
+
+        if (hasConflict) {
+          status = 'conflict'
+        } else if (hasChanges) {
+          status = 'new'
+        } else {
+          status = 'identical'
+        }
+      } else {
+        hasChanges = status !== 'identical'
+        hasConflict = status === 'conflict'
+      }
+
+      const item: ImportItem = {
+        id: entryRelPath,
+        path: entryRelPath,
+        name: entry.name,
+        isDirectory: entry.isDirectory,
+        status,
+        action: status === 'conflict' ? res : (status === 'identical' ? 'skip' : 'copy'),
+        children,
+        hasChanges,
+        hasConflict
+      }
+
+      items.push(item)
+    }
+
+    return items
+  }, [setScanProgress])
+
+  return { scanDirectory }
+}
