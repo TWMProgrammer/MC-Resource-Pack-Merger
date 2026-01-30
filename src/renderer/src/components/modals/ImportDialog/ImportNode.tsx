@@ -17,7 +17,7 @@ interface ImportNodeProps {
   onChangeAction: (itemPath: string, action: ImportItem['action']) => void
   importRoot: string | null
   actualTarget: string | null
-  onHoverImage: (paths: { import: string, current: string | null } | null, x: number, y: number) => void
+  onHoverImage: (paths: { import: string, current: string | null, relPath?: string } | null, x: number, y: number) => void
 }
 
 export const ImportNode = memo(({ node, style, dragHandle, onOpenDiff, onChangeAction, importRoot, actualTarget, onHoverImage }: ImportNodeProps) => {
@@ -31,6 +31,7 @@ export const ImportNode = memo(({ node, style, dragHandle, onOpenDiff, onChangeA
     if (isImage && !item.isDirectory && importRoot) {
       onHoverImage({
         import: `${importRoot}/${item.path}`,
+        relPath: item.path,
         current: actualTarget ? `${actualTarget}/${item.path}` : null
       }, e.clientX, e.clientY)
     }

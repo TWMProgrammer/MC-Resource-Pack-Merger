@@ -6,6 +6,8 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       targetPack: null,
+      targetPackName: null,
+      targetPackDescription: null,
       targetPackIcon: null,
       targetPackUnzippedPath: null,
       targetPackUnzipProgress: null,
@@ -16,7 +18,7 @@ export const useAppStore = create<AppState>()(
       error: null,
       isLoading: false,
       
-      setTargetPack: (path, icon) => set((state) => {
+      setTargetPack: (path, icon, name, description) => set((state) => {
         if (state.targetPackUnzippedPath && state.targetPack !== path) {
           window.api.remove(state.targetPackUnzippedPath)
             .then(() => console.log(`Successfully deleted temp folder: ${state.targetPackUnzippedPath}`))
@@ -24,6 +26,8 @@ export const useAppStore = create<AppState>()(
         }
         return { 
           targetPack: path, 
+          targetPackName: name || null,
+          targetPackDescription: description || null,
           targetPackIcon: icon || null,
           targetPackUnzippedPath: state.targetPack === path ? state.targetPackUnzippedPath : null,
           targetPackUnzipProgress: state.targetPack === path ? state.targetPackUnzipProgress : null
@@ -31,10 +35,10 @@ export const useAppStore = create<AppState>()(
       }),
       setTargetPackUnzippedPath: (path) => set({ targetPackUnzippedPath: path }),
       setTargetPackUnzipProgress: (progress) => set({ targetPackUnzipProgress: progress }),
-      addToQueue: (path, icon) => set((state) => ({ 
+      addToQueue: (path, icon, name, description) => set((state) => ({ 
         sourceQueue: state.sourceQueue.some(p => p.path === path) 
           ? state.sourceQueue 
-          : [...state.sourceQueue, { path, status: 'pending', icon: icon || null }] 
+          : [...state.sourceQueue, { path, status: 'pending', icon: icon || null, name: name || undefined, description: description || undefined }] 
       })),
       removeFromQueue: (path) => set((state) => {
         const pack = state.sourceQueue.find(p => p.path === path)
@@ -65,6 +69,11 @@ export const useAppStore = create<AppState>()(
       updateSourceIcon: (path, icon) => set((state) => ({
         sourceQueue: state.sourceQueue.map(p => 
           p.path === path ? { ...p, icon } : p
+        )
+      })),
+      updateSourceMetadata: (path, name, description) => set((state) => ({
+        sourceQueue: state.sourceQueue.map(p => 
+          p.path === path ? { ...p, name, description } : p
         )
       })),
       setUnzipProgress: (path, progress) => set((state) => ({

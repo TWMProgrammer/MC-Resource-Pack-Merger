@@ -3,9 +3,12 @@ import { Button } from '../ui/button'
 import { useAppStore } from '../../store/useAppStore'
 import { Progress } from '../ui/progress'
 import { useAppLogic } from '@/hooks/useAppLogic'
+import { renderMinecraftText } from '@/utils/minecraftColors'
 
 export const TargetPackSection = () => {
   const targetPack = useAppStore((state) => state.targetPack)
+  const targetPackName = useAppStore((state) => state.targetPackName)
+  const targetPackDescription = useAppStore((state) => state.targetPackDescription)
   const targetPackIcon = useAppStore((state) => state.targetPackIcon)
   const targetPackUnzippedPath = useAppStore((state) => state.targetPackUnzippedPath)
   const targetPackUnzipProgress = useAppStore((state) => state.targetPackUnzipProgress)
@@ -28,16 +31,20 @@ export const TargetPackSection = () => {
             )}
           </div>
           <div>
-            <h2 className="text-xl font-bold text-text-primary tracking-tight">Target Resource Pack</h2>
-            <p className="text-xs text-text-primary/40 mt-1">This is the pack that will receive the merged content.</p>
+            <h2 className="text-xl font-bold text-text-primary tracking-tight">
+              {targetPackName ? renderMinecraftText(targetPackName) : 'Target Resource Pack'}
+            </h2>
+            <p className="text-xs text-text-primary/40 mt-1">
+              {targetPackDescription ? renderMinecraftText(targetPackDescription) : 'This is the pack that will receive the merged content.'}
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
           <div className="flex-1 bg-black/40 p-4 rounded-xl border border-white/5 text-sm truncate font-medium text-text-primary/70 backdrop-blur-sm relative min-h-[52px] flex items-center">
             {targetPack ? (
-              <div className="flex flex-col w-full">
-                <span className="truncate">{targetPack}</span>
+              <div className="flex flex-col w-full min-w-0">
+                <span className="truncate text-xs text-text-primary/40 mb-1">{targetPack}</span>
                 {targetPack.toLowerCase().endsWith('.zip') && !targetPackUnzippedPath && targetPackUnzipProgress && (
                   <div className="mt-2 w-full">
                     <div className="flex justify-between text-[9px] text-accent mb-1 font-bold uppercase tracking-tighter">

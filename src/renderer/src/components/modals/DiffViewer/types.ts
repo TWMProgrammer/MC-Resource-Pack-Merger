@@ -1,6 +1,8 @@
 export interface DiffViewerProps {
   currentPath: string
   importPath: string
+  importRoot?: string
+  relPath?: string
   onClose: () => void
   onResolve: (action: 'overwrite' | 'skip' | 'merged') => void
 }

@@ -5,36 +5,46 @@ import { Package } from 'lucide-react'
 
 interface ImageHoverPreviewProps {
   importPath: string
+  importRoot?: string
+  relPath?: string
   currentPath: string | null
   isVisible: boolean
   x: number
   y: number
 }
 
-export const ImageHoverPreview = ({ importPath, currentPath, isVisible, x, y }: ImageHoverPreviewProps) => {
+export const ImageHoverPreview = ({ importPath, importRoot, relPath, currentPath, isVisible, x, y }: ImageHoverPreviewProps) => {
   const [importImgData, setImportImgData] = useState<string | null>(null)
   const [currentImgData, setCurrentImgData] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    if (isVisible && importPath) {
+    if (isVisible) {
       loadPreviews()
     }
-  }, [isVisible, importPath, currentPath])
+  }, [isVisible, importPath, importRoot, relPath, currentPath])
 
   const loadPreviews = async () => {
     setLoading(true)
     setError(false)
     try {
-      const loadImg = async (path: string) => {
+      const loadImg = async (path: string, root?: string, relative?: string) => {
         const ext = path.split('.').pop()?.toLowerCase()
-        const content = await window.api.readFile(path, 'binary')
+        let content: string | null;
+        
+        if (root && relative) {
+          content = await window.api.readPackFile(root, relative, 'binary')
+        } else {
+          content = await window.api.readFile(path, 'binary')
+        }
+        
+        if (!content) return null;
         return `data:image/${ext === 'png' ? 'png' : 'jpeg'};base64,${content}`
       }
 
       const [importData, currentData] = await Promise.all([
-        loadImg(importPath),
+        loadImg(importPath, importRoot, relPath),
         currentPath ? loadImg(currentPath).catch(() => null) : Promise.resolve(null)
       ])
 

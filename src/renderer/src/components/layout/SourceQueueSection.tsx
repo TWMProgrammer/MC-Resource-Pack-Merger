@@ -11,7 +11,7 @@ export const SourceQueueSection = () => {
   const removeFromQueue = useAppStore((state) => state.removeFromQueue)
   const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
   const setActiveModal = useAppStore((state) => state.setActiveModal)
-  
+
   const { handleAddSource, handleAddSourceFolder } = useAppLogic()
 
   const handleAnalyze = (path: string) => {
@@ -92,7 +92,7 @@ export const SourceQueueSection = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-text-primary truncate block leading-tight">
-                  {renderMinecraftText(source.path.split(/[\\/]/).pop() || '')}
+                  {renderMinecraftText(source.name || source.path.split(/[\\/]/).pop() || '')}
                 </span>
                 {source.status === 'unzipping' && (
                   <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded-full">
@@ -100,10 +100,15 @@ export const SourceQueueSection = () => {
                     Unzipping
                   </span>
                 )}
+                {source.status === 'error' && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-400 bg-red-400/10 px-2 py-0.5 rounded-full">
+                    Error
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-text-primary/30 truncate mt-1 font-mono">
-                {source.path.split(/[\\/]/).pop()}
-              </p>
+              <div className="text-[10px] text-text-primary/40 truncate mt-0.5 font-medium">
+                {source.description ? renderMinecraftText(source.description) : source.path}
+              </div>
             </div>
 
             {/* Actions */}

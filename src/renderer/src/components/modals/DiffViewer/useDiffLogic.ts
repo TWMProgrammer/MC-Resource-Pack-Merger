@@ -7,7 +7,9 @@ import { useDiffActions } from './useDiffActions'
 export const useDiffLogic = (
   currentPath: string, 
   importPath: string, 
-  onResolve: (action: 'overwrite' | 'skip' | 'merged') => void
+  onResolve: (action: 'overwrite' | 'skip' | 'merged') => void,
+  importRoot?: string,
+  relPath?: string
 ) => {
   const {
     loading,
@@ -20,7 +22,7 @@ export const useDiffLogic = (
     importSize,
     currentImgData,
     importImgData
-  } = useDiffContent(currentPath, importPath)
+  } = useDiffContent(currentPath, importPath, importRoot, relPath)
 
   const {
     leftScrollRef,

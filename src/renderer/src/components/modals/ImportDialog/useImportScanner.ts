@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { ImportItem, ImportStatus } from './types'
 import { isDeepEqual, isImageFile } from './utils'
+import { ResourceLocation } from '@xmcl/resourcepack'
 
 export const useImportScanner = (setScanProgress: (p: any) => void) => {
   const scanDirectory = useCallback(async (
@@ -23,6 +24,7 @@ export const useImportScanner = (setScanProgress: (p: any) => void) => {
 
     for (const entry of entries) {
       const entryRelPath = relPath ? `${relPath}/${entry.name}` : entry.name
+      const sourcePath = `${sourceRoot}/${entryRelPath}`
       const targetPath = `${targetRoot}/${entryRelPath}`
 
       if (!entry.isDirectory && progress) {
@@ -37,24 +39,38 @@ export const useImportScanner = (setScanProgress: (p: any) => void) => {
       let status: ImportStatus = 'new'
       const exists = await window.api.exists(targetPath)
       let identical = false
+      let resourceLocation: string | undefined
+
+      if (!entry.isDirectory) {
+        try {
+          // Attempt to parse resource location
+          const loc = ResourceLocation.fromPath(entryRelPath)
+          if (loc) {
+            resourceLocation = `${loc.domain}:${loc.path}`
+          }
+        } catch (e) {
+          // Not a standard resource path (e.g. pack.mcmeta)
+        }
+      }
 
       if (exists) {
         try {
           if (!entry.isDirectory) {
-            const sourceFilePath = `${sourceRoot}/${entryRelPath}`
             const targetContent = await window.api.readFile(targetPath, 'binary')
-            const sourceContent = await window.api.readFile(sourceFilePath, 'binary')
+            const sourceContent = await window.api.readFile(sourcePath, 'binary')
 
             if (targetContent === sourceContent) {
               identical = true
             } else if (entry.name.endsWith('.json') || entry.name.endsWith('.mcmeta')) {
               try {
                 const targetText = await window.api.readFile(targetPath, 'text')
-                const sourceText = await window.api.readFile(sourceFilePath, 'text')
-                const targetJson = JSON.parse(targetText)
-                const sourceJson = JSON.parse(sourceText)
-                if (isDeepEqual(targetJson, sourceJson)) {
-                  identical = true
+                const sourceText = await window.api.readFile(sourcePath, 'text')
+                if (sourceText) {
+                  const targetJson = JSON.parse(targetText)
+                  const sourceJson = JSON.parse(sourceText)
+                  if (isDeepEqual(targetJson, sourceJson)) {
+                    identical = true
+                  }
                 }
               } catch (e) { }
             }
@@ -94,6 +110,7 @@ export const useImportScanner = (setScanProgress: (p: any) => void) => {
         status,
         action: (status === 'conflict' && isImageFile(entry.name)) ? 'none' : (status === 'conflict' ? res : (status === 'identical' ? 'skip' : 'copy')),
         resolved: (status === 'conflict' && isImageFile(entry.name)) ? false : undefined,
+        resourceLocation,
         children,
         hasChanges,
         hasConflict

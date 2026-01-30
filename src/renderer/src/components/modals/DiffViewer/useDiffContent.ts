@@ -3,7 +3,7 @@ import * as Diff from 'diff'
 import { MergeBlock, FileType } from './types'
 import { logicalJsonDiff } from './jsonDiff'
 
-export const useDiffContent = (currentPath: string, importPath: string) => {
+export const useDiffContent = (currentPath: string, importPath: string, importRoot?: string, relPath?: string) => {
   const [loading, setLoading] = useState(true)
   const [blocks, setBlocks] = useState<MergeBlock[]>([])
   const [fileType, setFileType] = useState<FileType>('text')
@@ -28,6 +28,8 @@ export const useDiffContent = (currentPath: string, importPath: string) => {
         const cContent = await window.api.readFile(currentPath, 'binary')
         const iContent = await window.api.readFile(importPath, 'binary')
 
+        if (!iContent) throw new Error('Failed to read import file')
+
         setCurrentSize(Math.round(cContent.length * 0.75))
         setImportSize(Math.round(iContent.length * 0.75))
 
@@ -37,6 +39,8 @@ export const useDiffContent = (currentPath: string, importPath: string) => {
         try {
           let cContent = await window.api.readFile(currentPath, 'text')
           let iContent = await window.api.readFile(importPath, 'text')
+
+          if (iContent === null) throw new Error('Failed to read import file')
 
           let cObj, iObj;
           let parseSuccess = false;
@@ -112,8 +116,11 @@ export const useDiffContent = (currentPath: string, importPath: string) => {
           setFileType('binary')
           const cContent = await window.api.readFile(currentPath, 'binary')
           const iContent = await window.api.readFile(importPath, 'binary')
-          setCurrentSize(cContent.length)
-          setImportSize(iContent.length)
+          
+          if (iContent) {
+            setCurrentSize(cContent.length)
+            setImportSize(iContent.length)
+          }
         }
       }
     } catch (e) {

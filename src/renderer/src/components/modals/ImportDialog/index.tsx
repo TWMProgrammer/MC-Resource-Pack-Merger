@@ -20,7 +20,7 @@ export const ImportDialog = () => {
   const treeContainerRef = useRef<HTMLDivElement>(null)
   const [treeHeight, setTreeHeight] = useState(600)
   const [diffTarget, setDiffTarget] = useState<{ current: string, import: string, item: ImportItem } | null>(null)
-  const [hoveredImage, setHoveredImage] = useState<{ import: string, current: string | null, x: number, y: number } | null>(null)
+  const [hoveredImage, setHoveredImage] = useState<{ import: string, current: string | null, relPath?: string, x: number, y: number } | null>(null)
 
   const {
     items,
@@ -41,7 +41,7 @@ export const ImportDialog = () => {
     handleClose
   } = useImportLogic()
 
-  const onHoverImage = useCallback((paths: { import: string, current: string | null } | null, x: number, y: number) => {
+  const onHoverImage = useCallback((paths: { import: string, current: string | null, relPath?: string } | null, x: number, y: number) => {
     setHoveredImage(paths ? { ...paths, x, y } : null)
   }, [])
 
@@ -137,6 +137,8 @@ export const ImportDialog = () => {
             <DiffViewer
               currentPath={diffTarget.current}
               importPath={diffTarget.import}
+              importRoot={importRoot || undefined}
+              relPath={diffTarget.item.path}
               onClose={() => setDiffTarget(null)}
               onResolve={onDiffResolve}
             />
@@ -145,6 +147,8 @@ export const ImportDialog = () => {
 
         <ImageHoverPreview
           importPath={hoveredImage?.import || ''}
+          importRoot={importRoot || undefined}
+          relPath={hoveredImage?.relPath}
           currentPath={hoveredImage?.current || null}
           isVisible={!!hoveredImage}
           x={hoveredImage?.x || 0}

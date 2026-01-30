@@ -8,6 +8,7 @@ export interface ImportItem {
   isDirectory: boolean
   status: ImportStatus
   action: Action
+  resourceLocation?: string
   children?: ImportItem[]
   hasChanges?: boolean
   hasConflict?: boolean

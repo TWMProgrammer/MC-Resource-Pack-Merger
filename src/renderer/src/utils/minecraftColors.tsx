@@ -1,79 +1,44 @@
 import React from 'react';
+import { fromFormattedString, render, TextComponent, RenderNode } from '@xmcl/text-component';
 
-const COLOR_MAP: Record<string, string> = {
-  '0': '#000000',
-  '1': '#0000AA',
-  '2': '#00AA00',
-  '3': '#00AAAA',
-  '4': '#AA0000',
-  '5': '#AA00AA',
-  '6': '#FFAA00',
-  '7': '#AAAAAA',
-  '8': '#555555',
-  '9': '#5555FF',
-  'a': '#55FF55',
-  'b': '#55FFFF',
-  'c': '#FF5555',
-  'd': '#FF55FF',
-  'e': '#FFFF55',
-  'f': '#FFFFFF',
-};
+export const renderMinecraftText = (text: string | TextComponent) => {
+  if (!text) return null;
 
-const FORMAT_MAP: Record<string, string> = {
-  'l': 'font-weight: bold;',
-  'm': 'text-decoration: line-through;',
-  'n': 'text-decoration: underline;',
-  'o': 'font-style: italic;',
-};
-
-export const renderMinecraftText = (text: string) => {
-  if (!text.includes('§')) {
-    return <span>{text}</span>;
-  }
-
-  const parts = text.split('§');
-  const result: React.ReactNode[] = [];
-  
-  // The first part is before any color code
-  if (parts[0]) {
-    result.push(<span key="start">{parts[0]}</span>);
-  }
-
-  let currentColor = '';
-  let currentFormats: string[] = [];
-
-  for (let i = 1; i < parts.length; i++) {
-    const part = parts[i];
-    if (part.length === 0) continue;
-
-    const code = part[0].toLowerCase();
-    const content = part.substring(1);
-
-    if (COLOR_MAP[code]) {
-      currentColor = COLOR_MAP[code];
-      currentFormats = []; // Colors reset formats in Minecraft
-    } else if (FORMAT_MAP[code]) {
-      currentFormats.push(code);
-    } else if (code === 'r') {
-      currentColor = '';
-      currentFormats = [];
+  let component: TextComponent;
+  if (typeof text === 'string') {
+    // If it looks like JSON, try to parse it
+    if (text.startsWith('{') || text.startsWith('[')) {
+      try {
+        component = JSON.parse(text);
+      } catch (e) {
+        component = fromFormattedString(text);
+      }
+    } else {
+      component = fromFormattedString(text);
     }
-
-    if (content) {
-      const style: React.CSSProperties = {};
-      if (currentColor) style.color = currentColor;
-      if (currentFormats.includes('l')) style.fontWeight = 'bold';
-      if (currentFormats.includes('m')) style.textDecoration = (style.textDecoration || '') + ' line-through';
-      if (currentFormats.includes('n')) style.textDecoration = (style.textDecoration || '') + ' underline';
-      if (currentFormats.includes('o')) style.fontStyle = 'italic';
-
-      result.push(
-        <span key={i} style={style}>
-          {content}
-        </span>
-      );
-    }
+  } else {
+    component = text;
   }
 
-  return <>{result}</>;
+  const renderNode = (node: RenderNode, index: number): React.ReactNode => {
+    const { style, component: comp, children } = node;
+    
+    // Convert style object to React.CSSProperties
+    // The library returns CSS property names as keys
+    const reactStyle: React.CSSProperties = { ...style as any };
+
+    return (
+      <span key={index} style={reactStyle}>
+        {(comp as any).text || ''}
+        {children && children.map((child, i) => renderNode(child, i))}
+      </span>
+    );
+  };
+
+  try {
+    const rootNode = render(component);
+    return renderNode(rootNode, 0);
+  } catch (e) {
+    return <span>{typeof text === 'string' ? text : JSON.stringify(text)}</span>;
+  }
 };

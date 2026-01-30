@@ -5,7 +5,7 @@ import { DiffHeader } from './DiffHeader'
 import { DiffPanels } from './DiffPanels'
 import { DiffFooter } from './DiffFooter'
 
-export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: DiffViewerProps) => {
+export const DiffViewer = ({ currentPath, importPath, importRoot, relPath, onClose, onResolve }: DiffViewerProps) => {
   const {
     loading,
     blocks,
@@ -26,7 +26,7 @@ export const DiffViewer = ({ currentPath, importPath, onClose, onResolve }: Diff
     handleReorderSub,
     handleSave,
     previewContent
-  } = useDiffLogic(currentPath, importPath, onResolve)
+  } = useDiffLogic(currentPath, importPath, onResolve, importRoot, relPath)
 
   if (loading) return <div className="p-8 text-white">Loading diff...</div>
 

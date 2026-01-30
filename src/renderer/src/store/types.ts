@@ -9,6 +9,8 @@ export interface FileNode {
 
 export interface SourcePack {
   path: string
+  name?: string
+  description?: any // Can be string or TextComponent
   status: 'pending' | 'unzipping' | 'analyzing' | 'merging' | 'completed' | 'error'
   error?: string
   icon?: string | null
@@ -18,6 +20,8 @@ export interface SourcePack {
 
 export interface AppState {
   targetPack: string | null
+  targetPackName: string | null
+  targetPackDescription: any | null
   targetPackIcon: string | null
   targetPackUnzippedPath: string | null
   targetPackUnzipProgress: { current: number, total: number, file: string } | null
@@ -28,14 +32,15 @@ export interface AppState {
   error: string | null
   isLoading: boolean
 
-  setTargetPack: (path: string | null, icon?: string | null) => void
+  setTargetPack: (path: string | null, icon?: string | null, name?: string | null, description?: any | null) => void
   setTargetPackUnzippedPath: (path: string | null) => void
   setTargetPackUnzipProgress: (progress: { current: number, total: number, file: string } | null) => void
-  addToQueue: (path: string, icon?: string | null) => void
+  addToQueue: (path: string, icon?: string | null, name?: string | null, description?: any | null) => void
   removeFromQueue: (path: string) => void
   clearQueue: () => void
   updateSourceStatus: (path: string, status: SourcePack['status'], error?: string) => void
   updateSourceIcon: (path: string, icon: string | null) => void
+  updateSourceMetadata: (path: string, name: string, description: any) => void
   setUnzipProgress: (path: string, progress: { current: number, total: number, file: string } | null) => void
   setUnzippedPath: (path: string, unzippedPath: string | null) => void
   setActiveModal: (modal: 'import' | null, source?: string) => void

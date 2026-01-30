@@ -15,6 +15,11 @@ interface ElectronAPI {
   remove: (path: string) => Promise<boolean>
   exists: (path: string) => Promise<boolean>
   getPackIcon: (path: string) => Promise<string | null>
+  getPackMetadata: (path: string) => Promise<any>
+  listPackResources: (path: string) => Promise<{ path: string; namespace: string }[]>
+  readPackFile: (packPath: string, resourcePath: string, type?: 'text' | 'binary') => Promise<string | null>
+  readPackDir: (packPath: string, relPath: string) => Promise<{ name: string; isDirectory: boolean; path: string }[]>
+  extractPackFile: (packPath: string, resourcePath: string, destination: string) => Promise<boolean>
   countFiles: (path: string) => Promise<number>
   getTempDir: () => Promise<string>
   openExternal: (url: string) => Promise<void>

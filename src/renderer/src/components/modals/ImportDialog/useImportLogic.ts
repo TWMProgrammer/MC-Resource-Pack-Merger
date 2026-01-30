@@ -55,20 +55,16 @@ export const useImportLogic = () => {
       try {
         if (sourcePath.toLowerCase().endsWith('.zip')) {
           const s = useAppStore.getState()
-          const source = s.sourceQueue.find(src => src.path === sourcePath)
-          
-          if (source?.unzippedPath) {
-            sourcePath = source.unzippedPath
+          const sourcePack = s.sourceQueue.find(p => p.path === sourcePath)
+          if (sourcePack?.unzippedPath) {
+            sourcePath = sourcePack.unzippedPath
           } else {
-            cleanupProgress = window.api.onZipProgress((progress) => {
-              if (progress.path === sourcePath) {
-                state.setLocalZipProgress(progress)
-              }
-            })
-
             const tempDir = await window.api.getTempDir()
             const extractPath = `${tempDir}/rpm_import_src_${Date.now()}`
+
+            state.setLocalZipProgress({ current: 0, total: 0, file: 'Extracting source ZIP...' })
             const result = await window.api.extractZip(sourcePath, extractPath)
+            state.setLocalZipProgress(null)
 
             if (!result.success) {
               throw new Error(`Failed to extract Source ZIP: ${result.errors.join(', ')}`)
@@ -76,9 +72,6 @@ export const useImportLogic = () => {
             sourcePath = extractPath
             state.setTempRoot(extractPath)
           }
-          
-          if (cleanupProgress) cleanupProgress()
-          state.setLocalZipProgress(null)
         }
 
         if (targetPath.toLowerCase().endsWith('.zip')) {
@@ -103,25 +96,12 @@ export const useImportLogic = () => {
         state.setActualTarget(targetPath)
         state.setImportRoot(sourcePath)
 
-        let adjustedRoot = sourcePath
-        const hasMeta = await window.api.exists(`${sourcePath}/pack.mcmeta`)
-
-        if (!hasMeta) {
-          const entries = await window.api.readDir(sourcePath)
-          if (entries.length === 1 && entries[0].isDirectory) {
-            const nestedPath = `${sourcePath}/${entries[0].name}`
-            if (await window.api.exists(`${nestedPath}/pack.mcmeta`)) {
-              adjustedRoot = nestedPath
-              state.setImportRoot(adjustedRoot)
-            }
-          }
-        }
-
-        state.setScanProgress({ current: 0, total: 0, file: 'Counting files...' })
-        const totalFiles = await window.api.countFiles(adjustedRoot)
+        state.setScanProgress({ current: 0, total: 0, file: 'Analyzing pack...' })
+        
+        const totalFiles = await window.api.countFiles(sourcePath)
         state.setScanProgress({ current: 0, total: totalFiles, file: 'Starting analysis...' })
 
-        const scannedItems = await scanDirectory(adjustedRoot, targetPath, '', state.defaultResolution, { current: 0, total: totalFiles })
+        const scannedItems = await scanDirectory(sourcePath, targetPath, '', state.defaultResolution, { current: 0, total: totalFiles })
         state.setScanProgress(null)
         state.setItems(scannedItems)
 

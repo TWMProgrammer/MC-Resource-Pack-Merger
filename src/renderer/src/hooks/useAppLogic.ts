@@ -74,8 +74,11 @@ export function useAppLogic() {
     if (result) {
       const paths = Array.isArray(result) ? result : [result]
       for (const path of paths) {
-        const icon = await window.api.getPackIcon(path)
-        addToQueue(path, icon)
+        const [icon, meta] = await Promise.all([
+          window.api.getPackIcon(path),
+          window.api.getPackMetadata(path)
+        ])
+        addToQueue(path, icon, path.split(/[\\/]/).pop(), meta?.description)
         if (path.toLowerCase().endsWith('.zip')) {
           unzipPack(path)
         }
@@ -86,16 +89,22 @@ export function useAppLogic() {
   const handleAddSourceFolder = async () => {
     const result = await window.api.selectFolder()
     if (result) {
-      const icon = await window.api.getPackIcon(result)
-      addToQueue(result, icon)
+      const [icon, meta] = await Promise.all([
+        window.api.getPackIcon(result),
+        window.api.getPackMetadata(result)
+      ])
+      addToQueue(result, icon, result.split(/[\\/]/).pop(), meta?.description)
     }
   }
 
   const handleSelectTarget = async () => {
     const result = await window.api.selectFolder()
     if (result) {
-      const icon = await window.api.getPackIcon(result)
-      setTargetPack(result, icon)
+      const [icon, meta] = await Promise.all([
+        window.api.getPackIcon(result),
+        window.api.getPackMetadata(result)
+      ])
+      setTargetPack(result, icon, result.split(/[\\/]/).pop(), meta?.description)
       setTargetPackUnzippedPath(null)
     }
   }
@@ -103,8 +112,11 @@ export function useAppLogic() {
   const handleSelectTargetZip = async () => {
     const result = await window.api.selectFile(['zip'])
     if (result && typeof result === 'string') {
-      const icon = await window.api.getPackIcon(result)
-      setTargetPack(result, icon)
+      const [icon, meta] = await Promise.all([
+        window.api.getPackIcon(result),
+        window.api.getPackMetadata(result)
+      ])
+      setTargetPack(result, icon, result.split(/[\\/]/).pop(), meta?.description)
       unzipTarget(result)
     }
   }
@@ -119,17 +131,22 @@ export function useAppLogic() {
 
       // If no target pack is selected, the first folder/zip becomes the target
       if (!targetPack) {
-        const icon = await window.api.getPackIcon(path)
-        setTargetPack(path, icon)
+        const [icon, meta] = await Promise.all([
+          window.api.getPackIcon(path),
+          window.api.getPackMetadata(path)
+        ])
+        setTargetPack(path, icon, path.split(/[\\/]/).pop(), meta?.description)
         if (isZip) {
           unzipTarget(path)
         }
         continue
       }
 
-      const icon = await window.api.getPackIcon(path)
-      addToQueue(path, icon)
-
+      const [icon, meta] = await Promise.all([
+        window.api.getPackIcon(path),
+        window.api.getPackMetadata(path)
+      ])
+      addToQueue(path, icon, path.split(/[\\/]/).pop(), meta?.description)
       if (isZip) {
         unzipPack(path)
       }

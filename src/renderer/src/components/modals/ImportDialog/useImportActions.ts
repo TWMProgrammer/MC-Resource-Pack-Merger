@@ -20,18 +20,13 @@ export const useImportActions = (
     updateSourceStatus(importSource, 'merging')
 
     const processItem = async (item: ImportItem) => {
-      const sourcePath = `${importRoot}/${item.path}`
       const targetPath = `${actualTarget}/${item.path}`
 
       if (item.action === 'skip' || item.action === 'merged') return
 
-      if (item.isDirectory) {
-        if (item.status === 'new') {
-          await window.api.copyDir(sourcePath, targetPath)
-          return
-        }
-      } else {
+      if (!item.isDirectory) {
         if (item.action === 'overwrite' || item.action === 'copy') {
+          const sourcePath = `${importRoot}/${item.path}`
           await window.api.copyFile(sourcePath, targetPath)
         }
       }

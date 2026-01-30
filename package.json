@@ -35,6 +35,7 @@
     "@types/diff": "^7.0.2",
     "@xmcl/resourcepack": "^1.2.5",
     "@xmcl/system": "^2.2.9",
+    "@xmcl/text-component": "^2.1.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "diff": "^8.0.3",
