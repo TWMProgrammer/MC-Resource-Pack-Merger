@@ -2,68 +2,15 @@ import { Package, Loader2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { useAppStore } from '../../store/useAppStore'
 import { Progress } from '../ui/progress'
-import { useEffect } from 'react'
+import { useAppLogic } from '@/hooks/useAppLogic'
 
 export const TargetPackSection = () => {
   const targetPack = useAppStore((state) => state.targetPack)
   const targetPackIcon = useAppStore((state) => state.targetPackIcon)
   const targetPackUnzippedPath = useAppStore((state) => state.targetPackUnzippedPath)
   const targetPackUnzipProgress = useAppStore((state) => state.targetPackUnzipProgress)
-  const setTargetPack = useAppStore((state) => state.setTargetPack)
-  const setTargetPackUnzippedPath = useAppStore((state) => state.setTargetPackUnzippedPath)
-  const setTargetPackUnzipProgress = useAppStore((state) => state.setTargetPackUnzipProgress)
 
-  useEffect(() => {
-    const cleanup = window.api.onZipProgress((progress) => {
-      if (progress.path === targetPack) {
-        setTargetPackUnzipProgress(progress)
-      }
-    })
-    return cleanup
-  }, [targetPack, setTargetPackUnzipProgress])
-
-  const unzipTarget = async (path: string) => {
-    if (!path.toLowerCase().endsWith('.zip')) {
-      setTargetPackUnzippedPath(null)
-      return
-    }
-
-    try {
-      setTargetPackUnzippedPath(null)
-      const tempDir = await window.api.getTempDir()
-      const extractPath = `${tempDir}/rpm_target_${Date.now()}_${Math.random().toString(36).substring(7)}`
-
-      const result = await window.api.extractZip(path, extractPath)
-
-      if (result.success) {
-        setTargetPackUnzippedPath(extractPath)
-      } else {
-        console.error('Failed to unzip target pack:', result.errors)
-      }
-    } catch (err) {
-      console.error('Error unzipping target pack:', err)
-    } finally {
-      setTargetPackUnzipProgress(null)
-    }
-  }
-
-  const handleSelectTarget = async () => {
-    const result = await window.api.selectFolder()
-    if (result) {
-      const icon = await window.api.getPackIcon(result)
-      setTargetPack(result, icon)
-      setTargetPackUnzippedPath(null)
-    }
-  }
-
-  const handleSelectTargetZip = async () => {
-    const result = await window.api.selectFile(['zip'])
-    if (result && typeof result === 'string') {
-      const icon = await window.api.getPackIcon(result)
-      setTargetPack(result, icon)
-      unzipTarget(result)
-    }
-  }
+  const { handleSelectTarget, handleSelectTargetZip } = useAppLogic()
 
   return (
     <section className="bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative overflow-hidden group flex-shrink-0">

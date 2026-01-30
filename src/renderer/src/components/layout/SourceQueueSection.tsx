@@ -4,69 +4,15 @@ import { useAppStore } from '../../store/useAppStore'
 import { renderMinecraftText } from '../../utils/minecraftColors'
 import { cn } from '../../lib/utils'
 import { Progress } from '../ui/progress'
-import { useEffect } from 'react'
+import { useAppLogic } from '@/hooks/useAppLogic'
 
 export const SourceQueueSection = () => {
   const sourceQueue = useAppStore((state) => state.sourceQueue)
-  const targetPack = useAppStore((state) => state.targetPack)
-  const addToQueue = useAppStore((state) => state.addToQueue)
   const removeFromQueue = useAppStore((state) => state.removeFromQueue)
   const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
   const setActiveModal = useAppStore((state) => state.setActiveModal)
-  const setUnzipProgress = useAppStore((state) => state.setUnzipProgress)
-  const setUnzippedPath = useAppStore((state) => state.setUnzippedPath)
-
-  useEffect(() => {
-    const cleanup = window.api.onZipProgress((progress) => {
-      setUnzipProgress(progress.path, progress)
-    })
-    return cleanup
-  }, [setUnzipProgress])
-
-  const unzipPack = async (path: string) => {
-    if (!path.toLowerCase().endsWith('.zip')) return
-
-    try {
-      updateSourceStatus(path, 'unzipping')
-      const tempDir = await window.api.getTempDir()
-      const extractPath = `${tempDir}/rpm_src_${Date.now()}_${Math.random().toString(36).substring(7)}`
-
-      const result = await window.api.extractZip(path, extractPath)
-
-      if (result.success) {
-        setUnzippedPath(path, extractPath)
-        updateSourceStatus(path, 'pending')
-      } else {
-        updateSourceStatus(path, 'error', result.errors.join(', '))
-      }
-    } catch (err) {
-      updateSourceStatus(path, 'error', String(err))
-    } finally {
-      setUnzipProgress(path, null)
-    }
-  }
-
-  const handleAddSource = async () => {
-    const result = await window.api.selectFile(['zip'], true)
-    if (result) {
-      const paths = Array.isArray(result) ? result : [result]
-      for (const path of paths) {
-        const icon = await window.api.getPackIcon(path)
-        addToQueue(path, icon)
-        if (path.toLowerCase().endsWith('.zip')) {
-          unzipPack(path)
-        }
-      }
-    }
-  }
-
-  const handleAddSourceFolder = async () => {
-    const result = await window.api.selectFolder()
-    if (result) {
-      const icon = await window.api.getPackIcon(result)
-      addToQueue(result, icon)
-    }
-  }
+  
+  const { handleAddSource, handleAddSourceFolder } = useAppLogic()
 
   const handleAnalyze = (path: string) => {
     const source = sourceQueue.find(s => s.path === path)
