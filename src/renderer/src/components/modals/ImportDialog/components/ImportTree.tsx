@@ -11,7 +11,7 @@ interface ImportTreeProps {
   actualTarget: string | null
   onOpenDiff: (item: ImportItem) => void
   changeAction: (id: string, action: Action) => void
-  onHoverImage: (path: string | null, x: number, y: number) => void
+  onHoverImage: (paths: { import: string, current: string | null } | null, x: number, y: number) => void
 }
 
 export const ImportTree = memo(({

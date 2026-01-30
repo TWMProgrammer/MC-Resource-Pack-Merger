@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { ImportItem, Action } from './types'
+import { isImageFile } from './utils'
 
 export const useTreeManagement = (
   setItems: React.Dispatch<React.SetStateAction<ImportItem[]>>,
@@ -52,7 +53,7 @@ export const useTreeManagement = (
           return {
             ...node,
             action,
-            resolved: action !== 'skip',
+            resolved: isImageFile(node.name) ? true : action !== 'skip',
             children: updateChildren(node.children)
           }
         }
@@ -97,12 +98,17 @@ export const useTreeManagement = (
     const update = (nodes: ImportItem[]): ImportItem[] => {
       return nodes.map(node => {
         let action = node.action
+        let resolved = node.resolved
         if (node.status === 'conflict' && !node.resolved) {
           action = res
+          if (isImageFile(node.name)) {
+            resolved = true
+          }
         }
         return {
           ...node,
           action,
+          resolved,
           children: node.children ? update(node.children) : undefined
         }
       })

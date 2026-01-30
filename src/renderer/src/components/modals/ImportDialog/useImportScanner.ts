@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { ImportItem, ImportStatus } from './types'
-import { isDeepEqual } from './utils'
+import { isDeepEqual, isImageFile } from './utils'
 
 export const useImportScanner = (setScanProgress: (p: any) => void) => {
   const scanDirectory = useCallback(async (
@@ -92,7 +92,8 @@ export const useImportScanner = (setScanProgress: (p: any) => void) => {
         name: entry.name,
         isDirectory: entry.isDirectory,
         status,
-        action: status === 'conflict' ? res : (status === 'identical' ? 'skip' : 'copy'),
+        action: (status === 'conflict' && isImageFile(entry.name)) ? 'none' : (status === 'conflict' ? res : (status === 'identical' ? 'skip' : 'copy')),
+        resolved: (status === 'conflict' && isImageFile(entry.name)) ? false : undefined,
         children,
         hasChanges,
         hasConflict

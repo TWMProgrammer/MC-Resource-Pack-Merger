@@ -1,5 +1,5 @@
 export type ImportStatus = 'new' | 'identical' | 'conflict'
-export type Action = 'copy' | 'skip' | 'overwrite' | 'merged'
+export type Action = 'copy' | 'skip' | 'overwrite' | 'merged' | 'none'
 
 export interface ImportItem {
   id: string // Required for react-arborist
