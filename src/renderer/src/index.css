@@ -103,6 +103,11 @@ html, body, #root {
   background: rgba(255, 255, 255, 0.2); 
 }
 
+.image-render-pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 ::-webkit-scrollbar-corner {
   background: transparent;
 }

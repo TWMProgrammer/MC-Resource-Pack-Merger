@@ -14,19 +14,34 @@ interface ImportNodeProps {
   dragHandle?: any
   onOpenDiff: (item: ImportItem) => void
   onChangeAction: (itemPath: string, action: ImportItem['action']) => void
+  importRoot: string | null
+  actualTarget: string | null
+  onHoverImage: (path: string | null, x: number, y: number) => void
 }
 
-export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction }: ImportNodeProps) => {
+export const ImportNode = ({ node, style, dragHandle, onOpenDiff, onChangeAction, importRoot, actualTarget, onHoverImage }: ImportNodeProps) => {
   const item = node.data
   const isConflict = item.status === 'conflict'
   const isNew = item.status === 'new'
   const isIdentical = item.status === 'identical'
   const isImage = isImageFile(item.name)
 
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isImage && !item.isDirectory && importRoot) {
+      onHoverImage(`${importRoot}/${item.path}`, e.clientX, e.clientY)
+    }
+  }
+
+  const handleMouseLeave = () => {
+    onHoverImage(null, 0, 0)
+  }
+
   return (
     <div
       style={style}
       ref={dragHandle}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className={cn(
         "flex items-center py-1 px-4 group select-none transition-all duration-200 rounded-lg mx-4 my-1.5",
         node.isSelected ? "bg-accent/10 shadow-inner" : "hover:bg-white/5"

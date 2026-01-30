@@ -22,6 +22,7 @@ import { useImportLogic } from './useImportLogic'
 import { ImportNode } from './ImportNode'
 import { ImportItem } from './types'
 import { getFileIcon } from '../../../utils/fileIcons'
+import { ImageHoverPreview } from './ImageHoverPreview'
 
 export const ImportDialog = () => {
   const { activeModal, importSource, sourceQueue } = useAppStore()
@@ -29,6 +30,7 @@ export const ImportDialog = () => {
   const treeContainerRef = useRef<HTMLDivElement>(null)
   const [treeHeight, setTreeHeight] = useState(600)
   const [diffTarget, setDiffTarget] = useState<{ current: string, import: string, item: ImportItem } | null>(null)
+  const [hoveredImage, setHoveredImage] = useState<{ path: string, x: number, y: number } | null>(null)
 
   const {
     items,
@@ -245,6 +247,9 @@ export const ImportDialog = () => {
                         {...props}
                         onOpenDiff={handleOpenDiff}
                         onChangeAction={changeAction}
+                        importRoot={importRoot}
+                        actualTarget={actualTarget}
+                        onHoverImage={(path, x, y) => setHoveredImage(path ? { path, x, y } : null)}
                       />
                     )}
                   </Tree>
@@ -362,6 +367,13 @@ export const ImportDialog = () => {
             />
           )}
         </AnimatePresence>
+
+        <ImageHoverPreview
+          path={hoveredImage?.path || ''}
+          isVisible={!!hoveredImage}
+          x={hoveredImage?.x || 0}
+          y={hoveredImage?.y || 0}
+        />
       </DialogContent>
     </Dialog>
   )
