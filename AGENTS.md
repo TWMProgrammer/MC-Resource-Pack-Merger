@@ -12,7 +12,6 @@ To build the application and verify changes:
 
 -   **Target App**: A focused version of the original RPM, specifically for merging resource packs.
 -   **Core Merging Logic**: 
-    -   `src/renderer/src/utils/modelResolution/`: Modular logic for identifying conflicts.
     -   `src/renderer/src/components/modals/DiffViewer/`: Modular components for resolving conflicts.
         -   `index.tsx`: Main entry point.
         -   `DiffHeader.tsx`, `DiffPanels.tsx`, `DiffFooter.tsx`: UI layout components.

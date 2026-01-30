@@ -23,13 +23,8 @@ The following 8 files have been identified as primary targets based on their siz
     *   `types.ts`: Interfaces for `ImportItem`, `Conflict`, and state.
     *   `utils.ts`: Helper functions like `isDeepEqual` and path normalization.
 
-### 2. [modelResolution.ts](file:///c:/Users/Administrator/Desktop/Devving/Minecraft/RPM/Resource Pack Merger/src/renderer/src/utils/modelResolution.ts) (~419 lines)
-*   **Target Structure**: `src/renderer/src/utils/modelResolution/`
-*   **New Modules**:
-    *   `loader.ts`: Recursive model loading logic with parent inheritance.
-    *   `paths.ts`: Logic for resolving Minecraft texture and model paths.
-    *   `indexer.ts`: Functions for scanning and indexing pack contents.
-    *   `minecraftModels.ts`: Hardcoded definitions for built-in Minecraft models.
+### 2. [modelResolution.ts](file:///c:/Users/Administrator/Desktop/Devving/Minecraft/RPM/Resource Pack Merger/src/renderer/src/utils/modelResolution.ts) (REMOVED)
+*   **Status**: Removed. This logic was identified as unnecessary for the current scope of the application (merging logic only, no model viewing).
 
 ### 3. [DiffViewer/index.tsx](file:///c:/Users/Administrator/Desktop/Devving/Minecraft/RPM/Resource Pack Merger/src/renderer/src/components/modals/DiffViewer/index.tsx) (~403 lines)
 *   **Target Structure**: `src/renderer/src/components/modals/DiffViewer/`

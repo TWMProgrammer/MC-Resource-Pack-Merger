@@ -6,7 +6,7 @@ This document outlines the strategy for further optimizing the Resource Pack Mer
 
 Based on current analysis, the following files exceed the 200-line limit or contain mixed responsibilities that can be better isolated.
 
-### 1. ImportDialog Module
+### 1. ImportDialog Module (Done)
 The `ImportDialog` is the most complex component in the app. While already partially split, its core logic and main component are still quite large.
 
 #### `src/renderer/src/components/modals/ImportDialog/useImportLogic.ts` (~421 lines)
@@ -28,15 +28,12 @@ The `ImportDialog` is the most complex component in the app. While already parti
 
 ---
 
-### 2. Model Resolution Utilities
-A redundant file exists that should be consolidated into the existing modular structure.
+### 2. Model Resolution Utilities (Removed)
+The redundant model resolution logic was identified as unnecessary for the current scope of the application (merging logic only, no model viewing).
 
-#### `src/renderer/src/utils/modelResolution.ts` (~419 lines)
-*   **Strategy**: **DEPRECATE AND REMOVE**.
-*   **Action**: Verify that all logic (texture resolution, model loading, indexing) is fully covered by the modules in `src/renderer/src/utils/modelResolution/`.
-*   **Improvements to `modelResolution/`**:
-    *   Ensure `loader.ts` handles all edge cases from the old file.
-    *   Update `paths.ts` to include any missing resolution logic for legacy packs.
+#### `src/renderer/src/utils/modelResolution.ts` & `src/renderer/src/utils/modelResolution/`
+*   **Strategy**: **REMOVED**.
+*   **Action**: Deleted both the single-file utility and the modular directory as they are not used in the merging workflow.
 
 ---
 
