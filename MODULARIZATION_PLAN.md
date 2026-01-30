@@ -37,7 +37,7 @@ The redundant model resolution logic was identified as unnecessary for the curre
 
 ---
 
-### 3. Diff Viewer Module
+### 3. Diff Viewer Module (Done)
 The `DiffViewer` handles complex file comparisons and user resolutions.
 
 #### `src/renderer/src/components/modals/DiffViewer/useDiffLogic.ts` (~216 lines)
