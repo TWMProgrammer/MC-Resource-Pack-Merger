@@ -68,7 +68,7 @@ export const SourceQueueSection = () => {
             )}
           >
             <Plus size={16} />
-            Add Pack
+            Add Zip
           </Button>
         </div>
       </div>
