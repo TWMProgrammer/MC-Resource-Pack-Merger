@@ -11,6 +11,8 @@ export const SourceQueueSection = () => {
   const removeFromQueue = useAppStore((state) => state.removeFromQueue)
   const updateSourceStatus = useAppStore((state) => state.updateSourceStatus)
   const setActiveModal = useAppStore((state) => state.setActiveModal)
+  const targetPack = useAppStore((state) => state.targetPack)
+  const isTargetUnzipping = !!useAppStore((state) => state.targetPackUnzipProgress)
 
   const { handleAddSource, handleAddSourceFolder } = useAppLogic()
 
@@ -22,7 +24,7 @@ export const SourceQueueSection = () => {
     setActiveModal('import', path)
   }
 
-  const isTargetUnzipping = !!useAppStore.getState().targetPackUnzipProgress
+  const isButtonsDisabled = !targetPack || isTargetUnzipping
 
   return (
     <section className="flex-1 min-h-0 bg-[#111] p-8 rounded-2xl border border-white/5 shadow-2xl relative flex flex-col overflow-hidden">
@@ -42,8 +44,13 @@ export const SourceQueueSection = () => {
             onClick={handleAddSourceFolder}
             size="sm"
             variant="outline"
-            disabled={isTargetUnzipping}
-            className="gap-2 bg-white/5 border-white/10 hover:bg-white hover:border-white text-text-primary hover:text-black font-bold rounded-xl h-10 px-4 transition-all"
+            disabled={isButtonsDisabled}
+            className={cn(
+              "gap-2 bg-white/5 border-white/10 font-bold rounded-xl h-10 px-4 transition-all",
+              isButtonsDisabled
+                ? "text-text-primary/20 border-white/5 cursor-not-allowed"
+                : "hover:bg-white hover:border-white text-text-primary hover:text-black"
+            )}
           >
             <Plus size={16} />
             Add Folder
@@ -52,8 +59,13 @@ export const SourceQueueSection = () => {
             onClick={handleAddSource}
             size="sm"
             variant="outline"
-            disabled={isTargetUnzipping}
-            className="gap-2 bg-white/5 border-white/10 hover:bg-white hover:border-white text-text-primary hover:text-black font-bold rounded-xl h-10 px-4 transition-all"
+            disabled={isButtonsDisabled}
+            className={cn(
+              "gap-2 bg-white/5 border-white/10 font-bold rounded-xl h-10 px-4 transition-all",
+              isButtonsDisabled
+                ? "text-text-primary/20 border-white/5 cursor-not-allowed"
+                : "hover:bg-white hover:border-white text-text-primary hover:text-black"
+            )}
           >
             <Plus size={16} />
             Add Pack
@@ -117,10 +129,10 @@ export const SourceQueueSection = () => {
                 <Button
                   onClick={() => handleAnalyze(source.path)}
                   size="sm"
-                  disabled={isTargetUnzipping || source.status === 'unzipping'}
+                  disabled={isButtonsDisabled || source.status === 'unzipping'}
                   className={cn(
                     "font-bold rounded-lg h-9 px-4 gap-2 transition-all",
-                    (isTargetUnzipping || source.status === 'unzipping')
+                    (isButtonsDisabled || source.status === 'unzipping')
                       ? "bg-white/5 text-white/10 border-white/5 cursor-not-allowed shadow-none"
                       : "bg-white hover:bg-white text-black shadow-lg hover:scale-105 active:scale-95"
                   )}

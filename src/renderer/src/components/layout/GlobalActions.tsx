@@ -14,6 +14,7 @@ export const GlobalActions = () => {
   const setActiveModal = useAppStore((state) => state.setActiveModal)
   const setLoading = useAppStore((state) => state.setLoading)
   const setError = useAppStore((state) => state.setError)
+  const isTargetUnzipping = !!useAppStore((state) => state.targetPackUnzipProgress)
 
   const [isExporting, setIsExporting] = useState(false)
 
@@ -127,11 +128,11 @@ export const GlobalActions = () => {
             size="lg"
             className={cn(
               "px-10 font-extrabold rounded-xl h-14 transition-all active:scale-95 shadow-xl flex items-center gap-3",
-              (!targetPack || sourceQueue.length === 0 || sourceQueue.every(s => s.status === 'completed'))
+              (!targetPack || isTargetUnzipping || sourceQueue.length === 0 || sourceQueue.every(s => s.status === 'completed'))
                 ? "bg-white/10 text-text-primary/20 cursor-not-allowed shadow-none"
                 : "bg-accent hover:bg-green-600 hover:text-white text-black shadow-accent/10"
             )}
-            disabled={!targetPack || sourceQueue.length === 0 || isExporting}
+            disabled={!targetPack || isTargetUnzipping || sourceQueue.length === 0 || isExporting}
             onClick={handleMergeAll}
           >
             <Zap size={20} className="fill-current" />
